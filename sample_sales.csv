@@ -1,0 +1,13 @@
+Month,City,Sales,Expenses,Customers
+Jan,Pune,45000,28000,120
+Feb,Pune,52000,31000,138
+Mar,Pune,61000,35000,165
+Apr,Mumbai,78000,48000,210
+May,Mumbai,84000,51000,228
+Jun,Nashik,39000,22000,105
+Jul,Nashik,44000,25000,118
+Aug,Kashti,36000,18000,98
+Sep,Kashti,42000,20000,115
+Oct,Pune,68000,37000,182
+Nov,Mumbai,91000,53000,245
+Dec,Kashti,54000,24000,148

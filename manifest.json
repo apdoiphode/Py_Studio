@@ -1,0 +1,14 @@
+{
+  "name": "PySahaj (पाय-सहज) v2.0 — Marathi Python Studio",
+  "short_name": "PySahaj",
+  "description": "सोप्या मराठीत Python, Data Analytics (Pandas/Matplotlib), Flowchart, Bug Hunter, Quiz & AI Guru. Created by Mr. Amol Pramod Doiphode.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFFDF0",
+  "theme_color": "#7A0C1E",
+  "orientation": "any",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7A0C1E">
+<title>PySahaj v2.0 (पाय-सहज) — Pro Marathi Python & Analytics Studio</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<style>
+  :root {
+    --cream-bg: #FFFDF0;
+    --cream-card: #FFF8DC;
+    --cream-soft: #FEF3C7;
+    --cream-border: #E8D59E;
+    --maroon-deep: #4A040E;
+    --maroon-main: #7A0C1E;
+    --maroon-bright: #9B1B30;
+    --gold-accent: #D99B26;
+    --gold-glow: rgba(217, 155, 38, 0.58);
+    --maroon-glow: rgba(122, 12, 30, 0.36);
+    --text-dark: #2C0B0E;
+    --text-muted: #6B4246;
+    --code-bg: #23090D;
+    --code-text: #FFF6D6;
+    --success: #15803D;
+    --danger: #B91C1C;
+    --radius: 16px;
+    --transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at top right, #FFF6CC 0%, var(--cream-bg) 55%, #FDF0C4 100%);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--cream-soft); }
+  ::-webkit-scrollbar-thumb { background: var(--maroon-main); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--maroon-deep); }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--maroon-deep) 0%, var(--maroon-main) 60%, var(--maroon-bright) 100%);
+    color: #FFFDF0;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 22px rgba(74, 4, 14, 0.38);
+    border-bottom: 2px solid var(--gold-accent);
+    flex-wrap: wrap;
+  }
+
+  .brand-wrap { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+
+  .menu-toggle {
+    display: none;
+    background: rgba(255, 248, 220, 0.16);
+    border: 1px solid rgba(255, 248, 220, 0.45);
+    color: #FFFDF0;
+    font-size: 20px;
+    padding: 5px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+  .menu-toggle:hover {
+    background: var(--gold-accent);
+    color: var(--maroon-deep);
+    box-shadow: 0 0 16px var(--gold-glow);
+  }
+
+  .logo-badge {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, #FFE484, var(--gold-accent));
+    color: var(--maroon-deep);
+    font-weight: 800; font-size: 19px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 15px var(--gold-glow);
+    transition: var(--transition);
+  }
+  .logo-badge:hover { transform: rotate(-6deg) scale(1.08); box-shadow: 0 0 26px #FFD54F; }
+
+  .brand-title h1 { font-size: 1.2rem; font-weight: 800; line-height: 1.2; }
+  .brand-title p { font-size: 0.74rem; color: #FDEFB2; }
+
+  .creator-pill {
+    background: rgba(255, 248, 220, 0.14);
+    border: 1px solid rgba(253, 239, 178, 0.55);
+    padding: 4px 11px; border-radius: 999px;
+    font-size: 0.74rem; color: #FFF8DC;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: var(--transition);
+  }
+  .creator-pill:hover {
+    background: rgba(255, 248, 220, 0.26);
+    box-shadow: 0 0 15px var(--gold-glow);
+    transform: translateY(-1px);
+  }
+
+  .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .engine-status {
+    font-size: 0.76rem; padding: 5px 11px; border-radius: 999px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 248, 220, 0.3);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .status-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #FBBF24; box-shadow: 0 0 8px #FBBF24;
+    animation: pulse 1.4s infinite;
+  }
+  .status-dot.ready { background: #4ADE80; box-shadow: 0 0 10px #4ADE80; animation: none; }
+  .status-dot.offline { background: #FB923C; box-shadow: 0 0 8px #FB923C; animation: none; }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.6; }
+  }
+
+  .progress-wrap {
+    display: flex; align-items: center; gap: 7px;
+    background: rgba(255, 248, 220, 0.14);
+    padding: 5px 10px; border-radius: 999px; font-size: 0.76rem;
+  }
+  .progress-bar-bg { width: 70px; height: 7px; background: rgba(255,255,255,0.25); border-radius: 99px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #FDE047, #F59E0B); transition: width 0.4s ease; box-shadow: 0 0 8px #FDE047; }
+
+  /* Glow Buttons */
+  .btn {
+    font-family: inherit; font-weight: 600; font-size: 0.84rem;
+    padding: 8px 14px; border-radius: 12px;
+    border: 1.5px solid transparent; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: var(--transition); user-select: none;
+  }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-maroon {
+    background: linear-gradient(135deg, var(--maroon-main), var(--maroon-deep));
+    color: #FFFDF0; border-color: var(--gold-accent);
+    box-shadow: 0 4px 12px rgba(122, 12, 30, 0.25);
+  }
+  .btn-maroon:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 22px var(--maroon-glow), 0 0 14px var(--gold-glow);
+    background: linear-gradient(135deg, var(--maroon-bright), var(--maroon-main));
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #FDE68A, var(--gold-accent));
+    color: var(--maroon-deep); border-color: #B45309;
+    box-shadow: 0 3px 10px rgba(217, 155, 38, 0.28);
+  }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 0 22px var(--gold-glow); filter: brightness(1.05); }
+
+  .btn-cream {
+    background: var(--cream-card); color: var(--maroon-main); border-color: var(--maroon-main);
+  }
+  .btn-cream:hover { transform: translateY(-2px); background: #FFF3BF; box-shadow: 0 0 16px var(--maroon-glow); }
+
+  .btn-header {
+    background: rgba(255, 248, 220, 0.16); color: #FFFDF0;
+    border: 1px solid rgba(253, 239, 178, 0.55); padding: 6px 11px; font-size: 0.8rem;
+  }
+  .btn-header:hover {
+    background: linear-gradient(135deg, #FDE68A, var(--gold-accent));
+    color: var(--maroon-deep); transform: translateY(-2px); box-shadow: 0 0 18px var(--gold-glow);
+  }
+
+  /* Workspace */
+  .workspace { display: grid; grid-template-columns: 275px 1fr; flex: 1; min-height: calc(100vh - 110px); }
+
+  aside {
+    background: linear-gradient(180deg, #FFF9E0 0%, #FDF2C7 100%);
+    border-right: 2px solid var(--cream-border);
+    padding: 14px 10px;
+    display: flex; flex-direction: column; gap: 8px;
+    overflow-y: auto; max-height: calc(100vh - 68px);
+    position: sticky; top: 68px;
+  }
+
+  .sidebar-section-title {
+    font-size: 0.72rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.5px; color: var(--maroon-main);
+    padding: 7px 10px 3px; border-bottom: 1px dashed var(--cream-border); margin-top: 4px;
+  }
+
+  .lesson-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 11px; border-radius: 12px;
+    background: rgba(255, 253, 240, 0.85);
+    border: 1.5px solid var(--cream-border);
+    cursor: pointer; font-size: 0.83rem; font-weight: 600;
+    color: var(--text-dark); transition: var(--transition); text-align: left;
+  }
+  .lesson-item:hover {
+    transform: translateX(4px) translateY(-1px);
+    border-color: var(--maroon-main); background: #FFF6CC;
+    box-shadow: 0 4px 16px var(--maroon-glow), 0 0 10px var(--gold-glow);
+  }
+  .lesson-item.active {
+    background: linear-gradient(135deg, var(--maroon-main), var(--maroon-deep));
+    color: #FFFDF0; border-color: var(--gold-accent);
+    box-shadow: 0 5px 18px var(--maroon-glow), 0 0 12px var(--gold-glow);
+  }
+
+  .sidebar-footer {
+    margin-top: auto; padding: 11px; border-radius: 12px;
+    background: rgba(122, 12, 30, 0.08);
+    border: 1px solid rgba(122, 12, 30, 0.25);
+    font-size: 0.73rem; color: var(--maroon-deep);
+    text-align: center; line-height: 1.5;
+  }
+
+  /* Main */
+  main {
+    padding: 18px 22px; display: flex; flex-direction: column; gap: 16px;
+    max-width: 1240px; width: 100%; margin: 0 auto;
+  }
+
+  /* Mode Navigation Tabs */
+  .mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mode-tab {
+    padding: 9px 14px; border-radius: 13px;
+    background: var(--cream-card); border: 1.5px solid var(--cream-border);
+    color: var(--maroon-deep); font-weight: 700; font-size: 0.84rem;
+    cursor: pointer; transition: var(--transition);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .mode-tab:hover {
+    transform: translateY(-2px); border-color: var(--maroon-main);
+    box-shadow: 0 0 16px var(--gold-glow);
+  }
+  .mode-tab.active {
+    background: linear-gradient(135deg, var(--maroon-main), var(--maroon-deep));
+    color: #FFFDF0; border-color: var(--gold-accent);
+    box-shadow: 0 5px 18px var(--maroon-glow), 0 0 12px var(--gold-glow);
+  }
+
+  .view-section { display: none; flex-direction: column; gap: 16px; }
+  .view-section.active { display: flex; }
+
+  /* Cards */
+  .card {
+    background: linear-gradient(180deg, #FFFDF4 0%, var(--cream-card) 100%);
+    border: 1.5px solid var(--cream-border); border-radius: var(--radius);
+    padding: 18px; box-shadow: 0 6px 20px rgba(74, 4, 14, 0.07);
+    transition: var(--transition);
+  }
+  .card:hover {
+    border-color: rgba(122, 12, 30, 0.45);
+    box-shadow: 0 10px 28px rgba(122, 12, 30, 0.14), 0 0 14px rgba(217, 155, 38, 0.24);
+  }
+
+  .lesson-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .lesson-tag { display: inline-block; background: var(--maroon-main); color: #FFFDF0; font-size: 0.72rem; font-weight: 700; padding: 3px 10px; border-radius: 99px; margin-bottom: 5px; }
+  .lesson-title { font-size: 1.38rem; color: var(--maroon-deep); font-weight: 800; }
+  .lesson-desc { font-size: 0.94rem; line-height: 1.7; margin-bottom: 10px; }
+  .analogy-box {
+    background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+    border-left: 5px solid var(--maroon-main); padding: 11px 15px;
+    border-radius: 12px; font-size: 0.88rem; line-height: 1.6; color: var(--maroon-deep);
+  }
+
+  /* Lab Grid */
+  .lab-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 16px; }
+  .editor-header, .output-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; flex-wrap: wrap; gap: 8px; }
+  .panel-title { font-size: 0.94rem; font-weight: 800; color: var(--maroon-main); display: flex; align-items: center; gap: 6px; }
+
+  .code-editor {
+    width: 100%; min-height: 245px;
+    background: var(--code-bg); color: var(--code-text);
+    font-family: 'JetBrains Mono', 'Consolas', monospace;
+    font-size: 0.9rem; line-height: 1.62; padding: 14px;
+    border-radius: 14px; border: 2px solid var(--maroon-main);
+    outline: none; resize: vertical; tab-size: 4; transition: var(--transition);
+  }
+  .code-editor:focus { border-color: var(--gold-accent); box-shadow: 0 0 22px var(--gold-glow); }
+
+  .editor-actions { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
+
+  .output-console {
+    background: #1A0508; color: #A7F3D0;
+    font-family: 'JetBrains Mono', 'Consolas', monospace;
+    font-size: 0.88rem; line-height: 1.6; padding: 14px;
+    border-radius: 14px; min-height: 185px; max-height: 360px;
+    overflow-y: auto; white-space: pre-wrap; border: 2px solid #5C101C;
+  }
+  .output-console.error { color: #FCA5A5; border-color: #DC2626; }
+
+  .plot-container {
+    margin-top: 12px; display: none; text-align: center;
+    background: #FFFDF8; border: 2px solid var(--gold-accent);
+    border-radius: 14px; padding: 12px;
+    box-shadow: 0 0 18px rgba(217, 155, 38, 0.25);
+  }
+  .plot-container img { max-width: 100%; border-radius: 10px; }
+
+  .marathi-error-box {
+    margin-top: 10px; background: #FEF2F2;
+    border: 1.5px solid #DC2626; border-left: 5px solid #B91C1C;
+    border-radius: 12px; padding: 11px 14px;
+    font-size: 0.86rem; color: #7F1D1D; line-height: 1.6; display: none;
+  }
+
+  /* Tracer & Flowchart Panels */
+  .sub-panel {
+    display: none; margin-top: 14px; background: #FFF9E6;
+    border: 2px solid var(--gold-accent); border-radius: 14px;
+    padding: 14px; box-shadow: 0 0 18px rgba(217, 155, 38, 0.25);
+  }
+  .tracer-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tracer-body { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tracer-code-view { background: var(--code-bg); color: #E2E8F0; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; padding: 10px; border-radius: 10px; max-height: 210px; overflow-y: auto; }
+  .trace-line { padding: 2px 8px; border-radius: 6px; white-space: pre; }
+  .trace-line.current { background: rgba(217, 155, 38, 0.35); color: #FEF08A; font-weight: 700; border-left: 3px solid #FDE047; }
+  .memory-box { background: #FFFDF4; border: 1.5px solid var(--cream-border); border-radius: 10px; padding: 10px; max-height: 210px; overflow-y: auto; }
+  .mem-item { display: flex; justify-content: space-between; padding: 5px 9px; margin-bottom: 5px; border-radius: 8px; background: #FEF3C7; border: 1px solid var(--gold-accent); font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; }
+
+  /* Flowchart Visual */
+  .flowchart-canvas {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 12px; max-height: 360px; overflow-y: auto;
+  }
+  .fc-node {
+    padding: 8px 16px; border-radius: 12px; font-size: 0.83rem; font-weight: 700;
+    text-align: center; max-width: 90%; box-shadow: 0 3px 10px rgba(74,4,14,0.12);
+    transition: var(--transition);
+  }
+  .fc-node:hover { transform: scale(1.03); box-shadow: 0 0 15px var(--gold-glow); }
+  .fc-start { background: linear-gradient(135deg, var(--maroon-main), var(--maroon-deep)); color: #FFFDF0; border-radius: 999px; border: 2px solid var(--gold-accent); }
+  .fc-decision { background: #FDE68A; color: var(--maroon-deep); border: 2px solid var(--maroon-main); transform: skewX(-8deg); }
+  .fc-loop { background: #FEE2E2; color: #7F1D1D; border: 2px dashed var(--maroon-main); border-radius: 16px; }
+  .fc-process { background: #FFFDF6; color: var(--text-dark); border: 1.5px solid var(--gold-accent); }
+  .fc-arrow { color: var(--maroon-main); font-size: 1.1rem; font-weight: 800; line-height: 1; }
+
+  /* Challenge Box */
+  .challenge-card { background: linear-gradient(135deg, #FFF7D6 0%, #FDEFB2 100%); border: 2px dashed var(--maroon-main); }
+  .challenge-feedback { margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-weight: 600; font-size: 0.88rem; display: none; }
+  .challenge-feedback.ok { background: #DCFCE7; color: #166534; border: 1px solid #16A34A; }
+  .challenge-feedback.fail { background: #FEE2E2; color: #991B1B; border: 1px solid #DC2626; }
+
+  /* Grid Cards (Projects, Bug Hunter, Vault, Analytics) */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+  .feature-tile {
+    background: linear-gradient(180deg, #FFFDF6, #FFF5CC);
+    border: 1.5px solid var(--cream-border); border-radius: 15px;
+    padding: 16px; display: flex; flex-direction: column; gap: 9px;
+    transition: var(--transition);
+  }
+  .feature-tile:hover {
+    transform: translateY(-4px); border-color: var(--maroon-main);
+    box-shadow: 0 8px 24px var(--maroon-glow), 0 0 14px var(--gold-glow);
+  }
+  .feature-tile h3 { color: var(--maroon-deep); font-size: 1rem; }
+  .feature-tile p { font-size: 0.84rem; color: var(--text-muted); line-height: 1.55; flex: 1; }
+
+  /* Quiz & Certificate */
+  .quiz-q { background: #FFFDF6; border: 1.5px solid var(--cream-border); border-radius: 14px; padding: 15px; margin-bottom: 12px; }
+  .quiz-q h4 { color: var(--maroon-deep); margin-bottom: 10px; font-size: 0.95rem; }
+  .quiz-opt {
+    display: block; padding: 9px 12px; margin-bottom: 7px; border-radius: 10px;
+    background: var(--cream-card); border: 1.5px solid var(--cream-border);
+    cursor: pointer; font-size: 0.88rem; transition: var(--transition);
+  }
+  .quiz-opt:hover { border-color: var(--maroon-main); background: #FEF3C7; box-shadow: 0 0 10px var(--gold-glow); }
+  .quiz-opt input { margin-right: 8px; accent-color: var(--maroon-main); }
+
+  .cert-preview-wrap { text-align: center; margin-top: 14px; }
+  .cert-preview-wrap canvas { max-width: 100%; height: auto; border-radius: 14px; border: 3px solid var(--gold-accent); box-shadow: 0 10px 30px rgba(74,4,14,0.28); }
+
+  /* AI Guru */
+  .assistant-controls-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; padding: 12px 15px;
+    background: linear-gradient(135deg, #FEF3C7, #FFF8DC);
+    border: 1.5px solid var(--cream-border); border-radius: 14px;
+  }
+  .voice-settings { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; font-weight: 600; color: var(--maroon-deep); }
+  .voice-settings select { font-family: inherit; padding: 5px 8px; border-radius: 8px; border: 1.5px solid var(--maroon-main); background: #FFFDF4; font-size: 0.78rem; }
+  .quick-prompts { display: flex; gap: 7px; flex-wrap: wrap; }
+  .chip {
+    background: #FFFDF4; border: 1.5px solid var(--maroon-main); color: var(--maroon-main);
+    padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    cursor: pointer; transition: var(--transition);
+  }
+  .chip:hover { background: var(--maroon-main); color: #FFFDF0; transform: translateY(-2px); box-shadow: 0 0 14px var(--maroon-glow); }
+  .chat-box {
+    background: #FFFDF6; border: 1.5px solid var(--cream-border); border-radius: 16px;
+    padding: 15px; min-height: 310px; max-height: 460px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .msg { max-width: 90%; padding: 13px 15px; border-radius: 16px; line-height: 1.65; font-size: 0.9rem; box-shadow: 0 3px 10px rgba(74,4,14,0.08); }
+  .msg.user { align-self: flex-end; background: linear-gradient(135deg, var(--maroon-main), var(--maroon-deep)); color: #FFFDF0; border-bottom-right-radius: 4px; }
+  .msg.bot { align-self: flex-start; background: linear-gradient(180deg, #FFFDF0, #FEF3C7); border: 1.5px solid var(--cream-border); border-bottom-left-radius: 4px; }
+  .msg-code-block { background: var(--code-bg); color: var(--code-text); font-family: 'JetBrains Mono', monospace; font-size: 0.83rem; padding: 11px; border-radius: 10px; overflow-x: auto; margin: 9px 0; border: 1px solid var(--gold-accent); white-space: pre; }
+  .msg-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 9px; }
+  .msg-actions .btn { padding: 6px 10px; font-size: 0.77rem; }
+  .chat-input-row { display: flex; gap: 9px; align-items: center; }
+  .chat-input {
+    flex: 1; padding: 12px 15px; border-radius: 14px;
+    border: 2px solid var(--maroon-main); background: #FFFDF6;
+    font-family: inherit; font-size: 0.93rem; outline: none; transition: var(--transition);
+  }
+  .chat-input:focus { border-color: var(--gold-accent); box-shadow: 0 0 18px var(--gold-glow); }
+  .mic-active { background: #DC2626 !important; color: #FFF !important; box-shadow: 0 0 22px rgba(220,38,38,0.7) !important; animation: pulse 1s infinite; }
+
+  /* Modals */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(44, 11, 14, 0.72);
+    backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
+    z-index: 200; padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: linear-gradient(180deg, #FFFDF2, #FFF5CC);
+    border: 2px solid var(--gold-accent); border-radius: 20px;
+    max-width: 840px; width: 100%; max-height: 86vh; overflow-y: auto;
+    padding: 20px; box-shadow: 0 16px 50px rgba(0,0,0,0.4), 0 0 26px var(--gold-glow);
+  }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid var(--cream-border); padding-bottom: 10px; margin-bottom: 14px; }
+  .cheat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 11px; }
+  .cheat-tile { background: #FFFDF8; border: 1.5px solid var(--cream-border); border-radius: 14px; padding: 11px; transition: var(--transition); cursor: pointer; }
+  .cheat-tile:hover { transform: translateY(-3px); border-color: var(--maroon-main); box-shadow: 0 6px 18px var(--maroon-glow), 0 0 12px var(--gold-glow); }
+  .cheat-tile h4 { color: var(--maroon-main); margin-bottom: 4px; font-size: 0.9rem; }
+  .cheat-tile code { display: block; background: var(--code-bg); color: #FDE68A; padding: 7px 8px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; margin: 5px 0; white-space: pre-wrap; }
+  .cheat-tile p { font-size: 0.76rem; color: var(--text-muted); }
+
+  /* Table Preview */
+  .csv-table-wrap { overflow-x: auto; max-height: 220px; border-radius: 10px; border: 1.5px solid var(--cream-border); }
+  table.csv-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; background: #FFFDF8; }
+  table.csv-table th { background: var(--maroon-main); color: #FFFDF0; padding: 7px 10px; position: sticky; top: 0; text-align: left; }
+  table.csv-table td { padding: 6px 10px; border-bottom: 1px solid var(--cream-border); }
+  table.csv-table tr:nth-child(even) { background: #FFF8DC; }
+
+  footer {
+    background: linear-gradient(135deg, var(--maroon-deep), var(--maroon-main));
+    color: #FDEFB2; text-align: center; padding: 11px 16px;
+    font-size: 0.8rem; border-top: 2px solid var(--gold-accent);
+  }
+
+  @media (max-width: 980px) {
+    .workspace { grid-template-columns: 1fr; }
+    .menu-toggle { display: inline-flex; }
+    aside {
+      position: fixed; left: -300px; top: 0; bottom: 0; width: 275px;
+      max-height: 100vh; z-index: 150; transition: left 0.3s ease;
+      box-shadow: 8px 0 30px rgba(0,0,0,0.35);
+    }
+    aside.open { left: 0; }
+    .lab-grid, .tracer-body { grid-template-columns: 1fr; }
+    main { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-wrap">
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="मेन्यू">☰</button>
+    <div class="logo-badge">Py</div>
+    <div class="brand-title">
+      <h1>PySahaj v2.0 (पाय-सहज)</h1>
+      <p>Pro Marathi Python, Data Analytics & AI Studio</p>
+    </div>
+    <div class="creator-pill">✨ निर्मिती: श्री. अमोल प्रमोद डोईफोडे</div>
+  </div>
+
+  <div class="header-right">
+    <div class="engine-status" id="engineStatus">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">Python लोड होत आहे...</span>
+    </div>
+    <div class="progress-wrap" title="अभ्यासक्रम प्रगती">
+      <span id="progressText">0%</span>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar"></div></div>
+    </div>
+    <button class="btn btn-header" id="installPwaBtn" style="display:none;" onclick="installPWA()">📲 अँप इन्स्टॉल करा</button>
+    <button class="btn btn-header" onclick="openModal('cheatModal')">📖 चिट-शीट</button>
+    <button class="btn btn-header" onclick="openModal('apiModal')">⚙️ AI सेटिंग</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside id="sidebar">
+    <div id="lessonList"></div>
+    <div class="sidebar-footer">
+      <strong>PySahaj v2.0 • पाय-सहज</strong><br>
+      निर्मिती: श्री. अमोल प्रमोद डोईफोडे<br>
+      Created by Mr. Amol Pramod Doiphode
+    </div>
+  </aside>
+
+  <main>
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="learn" onclick="switchMode('learn')">📚 धडे व लॅब</button>
+      <button class="mode-tab" data-mode="analytics" onclick="switchMode('analytics')">📊 डेटा लॅब (Pandas & चार्ट्स)</button>
+      <button class="mode-tab" data-mode="bughunter" onclick="switchMode('bughunter')">🐞 चूक शोधा (Bug Hunter)</button>
+      <button class="mode-tab" data-mode="projects" onclick="switchMode('projects')">🚀 प्रोजेक्ट स्टुडिओ</button>
+      <button class="mode-tab" data-mode="quiz" onclick="switchMode('quiz')">🎓 परीक्षा व प्रमाणपत्र</button>
+      <button class="mode-tab" data-mode="vault" onclick="switchMode('vault')">💾 माझे कोड्स (.py)</button>
+      <button class="mode-tab" data-mode="assistant" onclick="switchMode('assistant')">🤖 AI गुरू (व्हॉईस)</button>
+    </div>
+
+    <!-- 1. LEARN & LIVE LAB VIEW -->
+    <section id="learnView" class="view-section active">
+      <div class="card">
+        <div class="lesson-header">
+          <div>
+            <span class="lesson-tag" id="lessonLevel">टप्पा १</span>
+            <h2 class="lesson-title" id="lessonTitle">परिचय आणि print()</h2>
+          </div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <button class="btn btn-cream" onclick="speakLesson()">🔊 धडा ऐका</button>
+            <button class="btn btn-gold" onclick="stopSpeech()">⏹ थांबवा</button>
+          </div>
+        </div>
+        <p class="lesson-desc" id="lessonDesc"></p>
+        <div class="analogy-box" id="lessonAnalogy"></div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="card">
+          <div class="editor-header">
+            <span class="panel-title">💻 लाइव्ह Python कोड एडिटर</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-cream" style="padding:5px 9px; font-size:0.76rem;" onclick="saveToVaultPrompt()">💾 सेव्ह</button>
+              <button class="btn btn-cream" style="padding:5px 9px; font-size:0.76rem;" onclick="downloadPyFile()">⬇ .py</button>
+              <button class="btn btn-cream" style="padding:5px 9px; font-size:0.76rem;" onclick="resetLessonCode()">↺ मूळ कोड</button>
+            </div>
+          </div>
+          <textarea id="codeEditor" class="code-editor" spellcheck="false"></textarea>
+          <div class="editor-actions">
+            <button class="btn btn-maroon" onclick="runPythonCode()">▶ कोड चालवा (Run)</button>
+            <button class="btn btn-gold" onclick="runStepTracer()">🔍 स्टेप-बाय-स्टेप</button>
+            <button class="btn btn-cream" onclick="generateFlowchart()">🔀 फ्लोचार्ट पहा</button>
+            <button class="btn btn-cream" onclick="clearOutput()">🧹 स्वच्छ</button>
+          </div>
+
+          <!-- Step-by-Step Tracer -->
+          <div class="sub-panel" id="tracerPanel">
+            <div class="tracer-controls">
+              <strong style="color:var(--maroon-deep);">🔍 स्टेप-बाय-स्टेप ट्रेसर (<span id="traceCounter">0/0</span>)</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-cream" style="padding:5px 9px; font-size:0.76rem;" onclick="traceStep(-1)">◀ मागे</button>
+                <button class="btn btn-maroon" style="padding:5px 9px; font-size:0.76rem;" onclick="traceStep(1)">पुढे ▶</button>
+                <button class="btn btn-gold" style="padding:5px 9px; font-size:0.76rem;" onclick="toggleAutoTrace()" id="autoTraceBtn">▶ ऑटो</button>
+              </div>
+            </div>
+            <div class="tracer-body">
+              <div class="tracer-code-view" id="tracerCodeView"></div>
+              <div class="memory-box">
+                <div style="font-weight:700; font-size:0.78rem; color:var(--maroon-main); margin-bottom:6px;">📦 मेमरी बॉक्स (Variables)</div>
+                <div id="tracerMemory"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auto Flowchart Panel -->
+          <div class="sub-panel" id="flowchartPanel">
+            <div class="tracer-controls">
+              <strong style="color:var(--maroon-deep);">🔀 ऑटो कोड-टू-फ्लोचार्ट (Visual Logic)</strong>
+              <button class="btn btn-cream" style="padding:4px 9px; font-size:0.75rem;" onclick="document.getElementById('flowchartPanel').style.display='none'">✕ बंद</button>
+            </div>
+            <div class="flowchart-canvas" id="flowchartCanvas"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="output-header">
+            <span class="panel-title">🖥️ आउटपुट व चार्ट स्क्रीन</span>
+            <span style="font-size:0.74rem; color:var(--text-muted);" id="execTime"></span>
+          </div>
+          <div class="output-console" id="outputConsole">येथे तुमच्या कोडचे उत्तर दिसेल...</div>
+          <div class="plot-container" id="plotContainer">
+            <div style="font-weight:700; color:var(--maroon-main); margin-bottom:8px; font-size:0.86rem;">📈 लाइव्ह Matplotlib चार्ट</div>
+            <img id="plotImage" alt="Matplotlib Chart">
+            <div style="margin-top:8px;">
+              <button class="btn btn-gold" style="padding:5px 11px; font-size:0.78rem;" onclick="downloadPlotImage()">⬇ चार्ट PNG डाउनलोड</button>
+            </div>
+          </div>
+          <div class="marathi-error-box" id="marathiErrorBox"></div>
+        </div>
+      </div>
+
+      <div class="card challenge-card" id="challengeCard">
+        <div class="lesson-header" style="margin-bottom:6px;">
+          <span class="panel-title">🏆 छोटा सराव (Mini Challenge)</span>
+          <button class="btn btn-cream" style="padding:5px 10px; font-size:0.76rem;" onclick="showChallengeHint()">💡 हिंट पहा</button>
+        </div>
+        <p id="challengeText" style="font-size:0.9rem; line-height:1.6; margin-bottom:10px;"></p>
+        <div style="display:flex; gap:9px; flex-wrap:wrap;">
+          <button class="btn btn-maroon" onclick="verifyChallenge()">✅ माझे उत्तर तपासा</button>
+          <button class="btn btn-gold" onclick="nextLesson()">पुढचा धडा ➔</button>
+        </div>
+        <div class="challenge-feedback" id="challengeFeedback"></div>
+      </div>
+    </section>
+
+    <!-- 2. DATA ANALYTICS & CHARTS LAB (PANDAS + MATPLOTLIB) -->
+    <section id="analyticsView" class="view-section">
+      <div class="card">
+        <div class="lesson-header">
+          <div>
+            <span class="lesson-tag">अ‍ॅडव्हान्स डेटा सायन्स</span>
+            <h2 class="lesson-title">📊 डेटा अ‍ॅनालिटिक्स लॅब (Pandas, NumPy & Matplotlib)</h2>
+          </div>
+          <button class="btn btn-maroon" id="loadAnalyticsBtn" onclick="loadAnalyticsLibs()">⚡ Pandas + Matplotlib लोड करा</button>
+        </div>
+        <p class="lesson-desc">
+          तुमची कोणतीही <strong>CSV फाईल अपलोड</strong> करा (किंवा तयार नमुना डेटा वापरा) आणि ब्राउझरमध्येच Pandas ने डेटा क्लीनिंग, ग्रुप-बाय विश्लेषण आणि Matplotlib ने रंगीत चार्ट्स तयार करा!
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px;">
+          <input type="file" id="csvUploadInput" accept=".csv" style="display:none" onchange="handleCsvUpload(event)">
+          <button class="btn btn-gold" onclick="document.getElementById('csvUploadInput').click()">📂 तुमची CSV फाईल अपलोड करा</button>
+          <button class="btn btn-cream" onclick="loadSampleDataset()">📋 नमुना सेल्स डेटा (sample_sales.csv) लोड करा</button>
+          <span id="csvStatusBadge" style="font-size:0.82rem; font-weight:700; color:var(--maroon-main);">सध्या फाईल: sample_sales.csv (तयार)</span>
+        </div>
+        <div class="csv-table-wrap" id="csvPreviewWrap"></div>
+      </div>
+
+      <div class="cards-grid">
+        <div class="feature-tile">
+          <h3>📋 १. डेटा सारांश (Pandas Summary)</h3>
+          <p>CSV फाईलमधील पहिले ५ रेकॉर्ड्स, एकूण विक्री, सरासरी खर्च आणि नफा काढण्याचा कोड.</p>
+          <button class="btn btn-maroon" onclick="runAnalyticsTemplate('summary')">▶ लॅबमध्ये चालवा</button>
+        </div>
+        <div class="feature-tile">
+          <h3>🏙️ २. शहरानुसार विक्री बार चार्ट</h3>
+          <p>Pandas GroupBy आणि Matplotlib वापरून पुणे, मुंबई, नाशिक आणि काष्टीची तुलनात्मक बार चार्ट.</p>
+          <button class="btn btn-maroon" onclick="runAnalyticsTemplate('bar')">▶ चार्ट तयार करा</button>
+        </div>
+        <div class="feature-tile">
+          <h3>📈 ३. मासिक विक्री विरुद्ध खर्च (Line Chart)</h3>
+          <p>महिनेवार विक्री आणि खर्चाचा ट्रेंड एकाच रंगीत ग्राफवर पहा.</p>
+          <button class="btn btn-maroon" onclick="runAnalyticsTemplate('line')">▶ चार्ट तयार करा</button>
+        </div>
+        <div class="feature-tile">
+          <h3>🥧 ४. नफा वाटप (Pie Chart)</h3>
+          <p>प्रत्येक शहराचा एकूण नफ्यातील वाटा टक्केवारीसह पाय चार्टमध्ये दाखवा.</p>
+          <button class="btn btn-maroon" onclick="runAnalyticsTemplate('pie')">▶ चार्ट तयार करा</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BUG HUNTER MODE -->
+    <section id="bughunterView" class="view-section">
+      <div class="card">
+        <span class="lesson-tag">डिबगिंग सराव</span>
+        <h2 class="lesson-title">🐞 'चूक शोधा' मोड (Bug Hunter)</h2>
+        <p class="lesson-desc">खालील प्रत्येक कोडमध्ये मुद्दाम एक चूक (Bug) ठेवली आहे. कोणतेही आव्हान निवडा, एडिटरमध्ये चूक दुरुस्त करा आणि बरोबर उत्तर मिळवा!</p>
+      </div>
+      <div class="cards-grid" id="bugGrid"></div>
+    </section>
+
+    <!-- 4. REAL-WORLD PROJECT STUDIO -->
+    <section id="projectsView" class="view-section">
+      <div class="card">
+        <span class="lesson-tag">करिअर-रेडी प्रकल्प</span>
+        <h2 class="lesson-title">🚀 रिअल-वर्ल्ड प्रोजेक्ट स्टुडिओ</h2>
+        <p class="lesson-desc">दैनंदिन बँकिंग, व्यवसाय आणि डेटा अ‍ॅनालिटिक्समध्ये उपयोगी पडणारे पूर्ण Python प्रकल्प एका क्लिकवर एडिटरमध्ये उघडा, बदला आणि शिकून घ्या.</p>
+      </div>
+      <div class="cards-grid" id="projectGrid"></div>
+    </section>
+
+    <!-- 5. QUIZ & CERTIFICATE -->
+    <section id="quizView" class="view-section">
+      <div class="card">
+        <div class="lesson-header">
+          <div>
+            <span class="lesson-tag">अंतिम परीक्षा</span>
+            <h2 class="lesson-title">🎓 मराठी Python क्विझ आणि प्रमाणपत्र</h2>
+          </div>
+          <span id="quizScoreBadge" class="lesson-tag" style="background:var(--gold-accent); color:var(--maroon-deep); font-size:0.85rem; padding:6px 12px;">एकूण प्रश्न: १५</span>
+        </div>
+        <p class="lesson-desc">किमान <strong>६०% (९ किंवा अधिक बरोबर उत्तरे)</strong> मिळवून तुमचे अधिकृत <strong>PySahaj प्रमाणपत्र</strong> त्वरित डाउनलोड करा!</p>
+        <div id="quizContainer"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <button class="btn btn-maroon" onclick="submitQuiz()">✅ परीक्षा सबमिट करा</button>
+          <button class="btn btn-cream" onclick="renderQuiz()">↺ पुन्हा सुरू करा</button>
+        </div>
+        <div id="quizResultBox" class="challenge-feedback" style="margin-top:14px;"></div>
+
+        <!-- Certificate Generator -->
+        <div id="certSection" style="display:none; margin-top:18px; padding-top:16px; border-top:2px dashed var(--maroon-main);">
+          <h3 style="color:var(--maroon-deep); margin-bottom:10px;">🏆 तुमचे प्रमाणपत्र तयार करा</h3>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;">
+            <input type="text" id="certNameInput" class="chat-input" style="max-width:360px;" placeholder="प्रमाणपत्रावर हवे असलेले तुमचे पूर्ण नाव लिहा...">
+            <button class="btn btn-maroon" onclick="generateCertificate()">✨ प्रमाणपत्र तयार करा</button>
+            <button class="btn btn-gold" id="dlCertBtn" style="display:none;" onclick="downloadCertificate()">⬇ प्रमाणपत्र PNG डाउनलोड</button>
+            <button class="btn btn-cream" id="printCertBtn" style="display:none;" onclick="printCertificatePDF()">🖨️ PDF सेव्ह / प्रिंट</button>
+          </div>
+          <div class="cert-preview-wrap">
+            <canvas id="certCanvas" width="1200" height="820" style="display:none;"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CODE VAULT -->
+    <section id="vaultView" class="view-section">
+      <div class="card">
+        <div class="lesson-header">
+          <div>
+            <span class="lesson-tag">फाईल व्यवस्थापन</span>
+            <h2 class="lesson-title">💾 माझे कोड्स (Code Vault & .py Export)</h2>
+          </div>
+          <button class="btn btn-maroon" onclick="saveToVaultPrompt()">➕ सध्याचा एडिटर कोड सेव्ह करा</button>
+        </div>
+        <p class="lesson-desc">तुम्ही तयार केलेले सर्व Python कोड येथे सुरक्षित राहतात. हवे तेव्हा ते एडिटरमध्ये उघडा किंवा <code>.py</code> फाईल म्हणून डाउनलोड करा.</p>
+        <div class="cards-grid" id="vaultGrid" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- 7. AI GURU ASSISTANT -->
+    <section id="assistantView" class="view-section">
+      <div class="assistant-controls-bar">
+        <div>
+          <strong style="color:var(--maroon-deep); font-size:1rem;">🤖 PySahaj AI गुरू</strong>
+          <div style="font-size:0.76rem; color:var(--text-muted);">कोणताही Python किंवा Pandas प्रश्न विचारा — कोड + मराठी स्पष्टीकरण + थेट प्रात्यक्षिक!</div>
+        </div>
+        <div class="voice-settings">
+          <label>आवाज:</label>
+          <select id="voiceSelect"></select>
+          <label>वेग:</label>
+          <select id="rateSelect">
+            <option value="0.85">0.85x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.2">1.2x</option>
+          </select>
+          <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+            <input type="checkbox" id="autoSpeakToggle" checked> ऑटो-वाचन
+          </label>
+          <button class="btn btn-gold" style="padding:5px 9px; font-size:0.76rem;" onclick="stopSpeech()">⏹ थांबवा</button>
+        </div>
+      </div>
+
+      <div class="quick-prompts">
+        <button class="chip" onclick="askQuick('५ चा पाढा छापण्याचा कोड लिहा')">५ चा पाढा</button>
+        <button class="chip" onclick="askQuick('संख्या सम आहे की विषम ते कसे ओळखावे?')">सम-विषम संख्या</button>
+        <button class="chip" onclick="askQuick('सरळ व्याज काढण्याचा पायथन कोड द्या')">सरळ व्याज</button>
+        <button class="chip" onclick="askQuick('Pandas ने CSV फाईल कशी वाचतात?')">Pandas CSV</button>
+        <button class="chip" onclick="askQuick('Matplotlib ने बार चार्ट कसा बनवायचा?')">Matplotlib चार्ट</button>
+        <button class="chip" onclick="askQuick('फॅक्टोरियल (Factorial) काढण्याचा कोड समजावून सांगा')">Factorial कोड</button>
+      </div>
+
+      <div class="chat-box" id="chatBox"></div>
+
+      <div class="chat-input-row">
+        <button class="btn btn-gold" id="micBtn" onclick="toggleVoiceInput()" title="मराठी किंवा इंग्रजीत बोला">🎙️ बोला</button>
+        <input type="text" id="chatInput" class="chat-input" placeholder="तुमचा प्रश्न येथे लिहा (उदा. पाढा, व्याज, Pandas, चार्ट...)" onkeydown="if(event.key==='Enter') sendAssistantQuery()">
+        <button class="btn btn-maroon" onclick="sendAssistantQuery()">पाठवा ➤</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <strong>PySahaj v2.0 (पाय-सहज)</strong> — निर्मिती: <strong>श्री. अमोल प्रमोद डोईफोडे</strong> (Created by Mr. Amol Pramod Doiphode) • सोप्या मराठीत Python व Data Analytics शिक्षण
+</footer>
+
+<!-- Cheat Sheet Modal -->
+<div class="modal-overlay" id="cheatModal" onclick="if(event.target===this) closeModal('cheatModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="color:var(--maroon-deep);">📖 Python + Pandas वन-क्लिक चिट-शीट</h3>
+      <button class="btn btn-maroon" onclick="closeModal('cheatModal')">✕ बंद</button>
+    </div>
+    <div class="cheat-grid" id="cheatGrid"></div>
+  </div>
+</div>
+
+<!-- Optional Gemini API Modal -->
+<div class="modal-overlay" id="apiModal" onclick="if(event.target===this) closeModal('apiModal')">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-header">
+      <h3 style="color:var(--maroon-deep);">⚙️ PySahaj AI गुरू सेटिंग</h3>
+      <button class="btn btn-maroon" onclick="closeModal('apiModal')">✕ बंद</button>
+    </div>
+    <p style="font-size:0.86rem; line-height:1.6; margin-bottom:12px;">
+      PySahaj मध्ये <strong>इनबिल्ट स्मार्ट मराठी गुरू</strong> आधीच चालू आहे.<br>
+      अमर्याद AI उत्तरांसाठी तुम्ही तुमची <strong>Gemini API Key</strong> (पर्यायी) येथे सेव्ह करू शकता (ही फक्त तुमच्या ब्राउझरमध्ये राहते):
+    </p>
+    <input type="password" id="apiKeyInput" class="chat-input" style="width:100%; margin-bottom:12px;" placeholder="AIza... (पर्यायी Gemini API Key)">
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn btn-cream" onclick="clearApiKey()">की काढा</button>
+      <button class="btn btn-maroon" onclick="saveApiKey()">सेव्ह करा</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= 1. LESSONS, BUGS, PROJECTS, QUIZ DATA =================
+const LESSONS = [
+  {
+    id: 0, level: "टप्पा १: पाया", title: "१. परिचय आणि print()",
+    desc: "Python मध्ये स्क्रीनवर कोणताही मजकूर किंवा संख्या दाखवण्यासाठी print() वापरतात. मजकूर नेहमी दुहेरी (\" \") किंवा एकेरी (' ') अवतरण चिन्हात लिहितात.",
+    analogy: "💡 सोपे उदाहरण: print() म्हणजे माईकवरून घोषणा करणे — कंसात जे लिहाल ते स्क्रीनवर दिसते.",
+    code: 'print("नमस्कार! PySahaj v2.0 मध्ये आपले स्वागत आहे.")\nprint("पायथन शिकणे खूप सोपे आहे!")\nprint(10 + 25)',
+    challenge: "print() वापरून स्क्रीनवर तुमचे नाव आणि तुमचे आवडते शहर छापा.",
+    hint: 'print("अमोल") असे लिहा आणि Run दाबा.',
+    check: (code, out) => code.includes("print(") && out.trim().length > 0
+  },
+  {
+    id: 1, level: "टप्पा १: पाया", title: "२. व्हेरिएबल्स (Variables)",
+    desc: "माहिती (नाव, वय, रक्कम) संगणकाच्या मेमरीमध्ये साठवून ठेवण्यासाठी व्हेरिएबल्स वापरतात.",
+    analogy: "💡 सोपे उदाहरण: स्वयंपाकघरातील 'साखर', 'चहा' लिहिलेले डबे म्हणजेच व्हेरिएबल्स!",
+    code: 'naav = "अमोल"\nvay = 35\nshahar = "काष्टी"\n\nprint("नाव:", naav)\nprint("वय:", vay)\nprint("गाव:", shahar)',
+    challenge: "shahar नावाच्या व्हेरिएबलमध्ये तुमच्या गावाचे नाव साठवून ते print करा.",
+    hint: 'shahar = "पुणे" आणि नंतर print(shahar) लिहा.',
+    check: (code, out) => code.includes("=") && out.trim().length > 0
+  },
+  {
+    id: 2, level: "टप्पा १: पाया", title: "३. डेटा टाइप्स (Data Types)",
+    desc: "Python मध्ये int (पूर्ण संख्या), float (दशांश संख्या), str (मजकूर), आणि bool (True/False) हे मुख्य प्रकार असतात.",
+    analogy: "💡 सोपे उदाहरण: बँकेच्या फॉर्मवर नाव अक्षरात (str), खाते क्रमांक अंकात (int), आणि व्याजदर दशांशात (float) लिहितात.",
+    code: 'khatedar = "रमेश"\nshillak = 15000\nvyajdar = 7.5\nchalu_aahe = True\n\nprint(type(khatedar))\nprint(type(shillak))\nprint(type(vyajdar))\nprint(type(chalu_aahe))',
+    challenge: "एक दशांश संख्या (float) तयार करून तिचा type() छापा.",
+    hint: 'kimmat = 99.50 आणि print(type(kimmat)) लिहा.',
+    check: (code, out) => out.includes("float")
+  },
+  {
+    id: 3, level: "टप्पा १: पाया", title: "४. गणिती क्रिया (Operators)",
+    desc: "बेरीज (+), वजाबाकी (-), गुणाकार (*), भागाकार (/), बाकी (%), आणि घातांक (**) या क्रिया Python क्षणात करते.",
+    analogy: "💡 सोपे उदाहरण: Python हे एका सुपर-फास्ट कॅल्क्युलेटरसारखे काम करते.",
+    code: 'a = 50\nb = 12\n\nprint("बेरीज:", a + b)\nprint("वजाबाकी:", a - b)\nprint("गुणाकार:", a * b)\nprint("भागाकार:", round(a / b, 2))\nprint("बाकी:", a % b)\nprint("5 चा वर्ग:", 5 ** 2)',
+    challenge: "मुद्दल 10000 वर 8% दराने 1 वर्षाचे व्याज (10000 * 8 / 100) काढून छापा.",
+    hint: 'print(10000 * 8 / 100) असे लिहा.',
+    check: (code, out) => out.includes("800")
+  },
+  {
+    id: 4, level: "टप्पा १: पाया", title: "५. वापरकर्त्याकडून माहिती (input)",
+    desc: "प्रोग्रॅम चालू असताना वापरकर्त्याकडून माहिती घेण्यासाठी input() वापरतात.",
+    analogy: "💡 सोपे उदाहरण: ATM मशीन तुम्हाला 'रक्कम टाका' असे विचारते, तसेच input() काम करते.",
+    code: 'naav = input("तुमचे नाव काय आहे? ")\nprint("नमस्कार", naav, "! तुमचा दिवस शुभ जावो.")',
+    challenge: "input() वापरून वापरकर्त्याचे नाव घ्या आणि त्याचे स्वागत छापा.",
+    hint: 'Run दाबल्यावर पॉप-अप बॉक्समध्ये तुमचे नाव टाका.',
+    check: (code, out) => code.includes("input(") && out.trim().length > 0
+  },
+  {
+    id: 5, level: "टप्पा २: निर्णय", title: "६. if, elif, else (निर्णय)",
+    desc: "अटीनुसार वेगवेगळा निर्णय घेण्यासाठी if, elif आणि else वापरतात. खालील ओळीत ४ स्पेस (Indentation) सोडावे लागतात.",
+    analogy: "💡 सोपे उदाहरण: जर पाऊस आला (if) तर छत्री घ्या, नाहीतर (else) टोपी घाला!",
+    code: 'gun = 78\n\nif gun >= 75:\n    print("अभिनंदन! डिस्टिंक्शन मिळाले.")\nelif gun >= 35:\n    print("तुम्ही पास झाला आहात.")\nelse:\n    print("पुन्हा प्रयत्न करा.")',
+    challenge: "gun ची किंमत 30 करून पहा आणि 'पुन्हा प्रयत्न करा' हे उत्तर आणा.",
+    hint: 'पहिल्या ओळीत gun = 30 बदला आणि Run करा.',
+    check: (code, out) => out.includes("पुन्हा प्रयत्न") || out.includes("पास") || out.includes("डिस्टिंक्शन")
+  },
+  {
+    id: 6, level: "टप्पा ३: पुनरावृत्ती", title: "७. for लूप (Loop)",
+    desc: "एखादे काम अनेक वेळा आपोआप करण्यासाठी for लूप वापरतात. range(1, 11) म्हणजे १ पासून १० पर्यंत संख्या.",
+    analogy: "💡 सोपे उदाहरण: पाढ्याचे १० आकडे हाताने लिहिण्यापेक्षा for लूप क्षणात लिहून देतो.",
+    code: 'sankhya = 7\nfor i in range(1, 11):\n    print(sankhya, "x", i, "=", sankhya * i)',
+    challenge: "sankhya = 9 करून ९ चा पाढा तयार करा.",
+    hint: 'पहिल्या ओळीत sankhya = 9 करा.',
+    check: (code, out) => out.includes("90") && out.includes("9")
+  },
+  {
+    id: 7, level: "टप्पा ३: पुनरावृत्ती", title: "८. while लूप",
+    desc: "जोवर दिलेली अट खरी (True) आहे, तोवर while लूप काम करत राहतो.",
+    analogy: "💡 सोपे उदाहरण: जोवर पाण्याची टाकी भरत नाही, तोवर मोटर चालू ठेवा.",
+    code: 'count = 1\nwhile count <= 5:\n    print("फेरी क्रमांक:", count)\n    count = count + 1\nprint("काम पूर्ण झाले!")',
+    challenge: "while लूप वापरून १ ते ३ पर्यंतच फेऱ्या छापा.",
+    hint: 'while count <= 3: असा बदल करा.',
+    check: (code, out) => code.includes("while") && out.includes("3")
+  },
+  {
+    id: 8, level: "टप्पा ४: डेटा संकलन", title: "९. List (यादी)",
+    desc: "अनेक वस्तू एकाच नावात क्रमवार साठवण्यासाठी List [ ] वापरतात. यात .append() ने नवीन वस्तू जोडता येते.",
+    analogy: "💡 सोपे उदाहरण: बाजाराची यादी — ['आंबा', 'केळी', 'सफरचंद']. पहिली वस्तू ० क्रमांकावर असते.",
+    code: 'fale = ["आंबा", "केळी", "सफरचंद"]\nfale.append("द्राक्षे")\n\nprint("संपूर्ण यादी:", fale)\nprint("पहिले फळ:", fale[0])\nprint("एकूण फळे:", len(fale))',
+    challenge: "यादीत आणखी एक फळ append() ने जोडा आणि एकूण संख्या छापा.",
+    hint: 'fale.append("चिकू") जोडा.',
+    check: (code, out) => code.includes("append") && out.trim().length > 0
+  },
+  {
+    id: 9, level: "टप्पा ४: डेटा संकलन", title: "१०. Tuple आणि Set",
+    desc: "Tuple ( ) मधील माहिती बदलता येत नाही. Set { } मध्ये डुप्लिकेट माहिती आपोआप काढली जाते.",
+    analogy: "💡 सोपे उदाहरण: जन्मतारीख Tuple सारखी, तर युनिक हजेरी Set सारखी असते.",
+    code: 'mahine = ("जानेवारी", "फेब्रुवारी", "मार्च")\nprint("Tuple:", mahine[0])\n\nsankhya_set = {10, 20, 20, 30, 10, 40}\nprint("युनिक संख्या (Set):", sankhya_set)',
+    challenge: "कोड चालवून पहा की डुप्लिकेट 10 आणि 20 कसे गायब होतात.",
+    hint: 'फक्त Run दाबा.',
+    check: (code, out) => out.includes("Set")
+  },
+  {
+    id: 10, level: "टप्पा ४: डेटा संकलन", title: "११. Dictionary (शब्दकोश)",
+    desc: "माहिती 'चावी: किंमत' (Key: Value) च्या जोडीत साठवण्यासाठी Dictionary { } वापरतात.",
+    analogy: "💡 सोपे उदाहरण: फोनबुक — नाव (Key) शोधले की फोन नंबर (Value) लगेच मिळतो.",
+    code: 'khate = {\n    "naav": "अमोल",\n    "shillak": 25000,\n    "shakha": "काष्टी"\n}\n\nprint("खातेदार:", khate["naav"])\nprint("शिल्लक:", khate["shillak"])\nkhate["shillak"] += 5000\nprint("नवीन शिल्लक:", khate["shillak"])',
+    challenge: 'khate मध्ये "vyaj": 1200 जोडून छापा.',
+    hint: 'khate["vyaj"] = 1200 आणि print(khate) लिहा.',
+    check: (code, out) => code.includes("{") && out.trim().length > 0
+  },
+  {
+    id: 11, level: "टप्पा ५: टूल्स", title: "१२. Functions (स्वतःचे फंक्शन)",
+    desc: "वारंवार लागणारे काम एका नावाखाली बांधून ठेवण्यासाठी def वापरून फंक्शन बनवतात.",
+    analogy: "💡 सोपे उदाहरण: मिक्सरचे बटण — एकदा बनवले की हवे तेव्हा दाबून काम करून घेता येते.",
+    code: 'def saral_vyaj(muddal, dar, varsh):\n    vyaj = (muddal * dar * varsh) / 100\n    return vyaj\n\nprint("₹50,000 चे व्याज:", saral_vyaj(50000, 8, 2))\nprint("₹1,00,000 चे व्याज:", saral_vyaj(100000, 9, 3))',
+    challenge: "₹20,000 चे 10% दराने 1 वर्षाचे व्याज याच फंक्शनने काढा.",
+    hint: 'print(saral_vyaj(20000, 10, 1)) जोडा.',
+    check: (code, out) => code.includes("def ") && out.includes("2000")
+  },
+  {
+    id: 12, level: "टप्पा ५: प्रकल्प", title: "१३. मिनी प्रकल्प: मार्कशीट",
+    desc: "Dictionary, Loop आणि If-Else वापरून विद्यार्थ्याची मार्कशीट व टक्केवारी काढणारा प्रोग्रॅम!",
+    analogy: "💡 प्रकल्प: खऱ्या जगात Python असाच वापरला जातो — डेटा घ्या, हिशोब करा आणि निकाल दाखवा.",
+    code: 'vishay = {"मराठी": 88, "गणित": 92, "विज्ञान": 85, "इंग्रजी": 79}\n\nekun = 0\nfor naav, gun in vishay.items():\n    print(naav, ":", gun)\n    ekun += gun\n\ntakke = ekun / len(vishay)\nprint("----------------")\nprint("एकूण गुण:", ekun)\nprint("टक्केवारी:", round(takke, 2), "%")\n\nif takke >= 75:\n    print("श्रेणी: प्रथम श्रेणी (Distinction) 🏆")',
+    challenge: "गणिताचे गुण 98 करा आणि नवीन टक्केवारी पहा!",
+    hint: '"गणित": 98 बदलून Run करा.',
+    check: (code, out) => out.includes("टक्केवारी")
+  },
+  {
+    id: 13, level: "मुक्त प्रयोगशाळा", title: "🧪 फ्री प्लेग्राऊंड (Playground)",
+    desc: "येथे कोणतेही बंधन नाही! तुमचा स्वतःचा कोणताही Python किंवा Pandas/Matplotlib कोड लिहा आणि चालवून पहा.",
+    analogy: "💡 टीप: '🔀 फ्लोचार्ट पहा' बटणाने तुमच्या कोडचा व्हिज्युअल फ्लोचार्ट लगेच पाहता येतो.",
+    code: '# तुमचा स्वतःचा Python कोड येथे लिहा\nfor i in range(1, 6):\n    print("⭐" * i)',
+    challenge: "कोणताही छोटा कोड लिहून चालवून पहा!",
+    hint: 'Run बटण दाबा.',
+    check: (code, out) => out.trim().length > 0
+  }
+];
+
+const BUG_CHALLENGES = [
+  {
+    title: "🐞 चूक १: हरवलेला कोलन (:)",
+    level: "सोपे",
+    desc: "खालील if अटीमध्ये व्याकरणाची (SyntaxError) चूक आहे. ती शोधून दुरुस्त करा.",
+    code: 'vay = 20\nif vay >= 18\n    print("तुम्ही मतदान करू शकता!")'
+  },
+  {
+    title: "🐞 चूक २: स्पेसची गडबड (Indentation)",
+    level: "सोपे",
+    desc: "for लूपच्या आतील ओळीत योग्य स्पेस (४ स्पेस) नसल्यामुळे एरर येत आहे. दुरुस्त करा.",
+    code: 'for i in range(1, 4):\nprint("नमस्कार", i)'
+  },
+  {
+    title: "🐞 चूक ३: मजकूर आणि संख्यांची बेरीज",
+    level: "मध्यम",
+    desc: "TypeError येत आहे कारण मजकूर आणि संख्या थेट जोडली आहे. str() किंवा स्वल्पविराम (,) वापरून दुरुस्त करा.",
+    code: 'shillak = 5000\nprint("तुमची शिल्लक आहे: " + shillak)'
+  },
+  {
+    title: "🐞 चूक ४: स्पेलिंगची चूक (NameError)",
+    level: "सोपे",
+    desc: "व्हेरिएबलचे नाव तयार करताना आणि छापताना स्पेलिंग वेगळे झाले आहे. दुरुस्त करा.",
+    code: 'muddal = 10000\nvyaj = mudal * 0.08\nprint("व्याज:", vyaj)'
+  },
+  {
+    title: "🐞 चूक ५: यादीची मर्यादा (IndexError)",
+    level: "मध्यम",
+    desc: "यादीत ३ फळे आहेत (क्रमांक 0, 1, 2), पण कोड ३ क्रमांकाचे फळ मागत आहे. शेवटचे फळ छापा.",
+    code: 'fale = ["आंबा", "केळी", "द्राक्षे"]\nprint("शेवटचे फळ:", fale[3])'
+  },
+  {
+    title: "🐞 चूक ६: अनंत लूपचा धोका (Logic Bug)",
+    level: "अ‍ॅडव्हान्स",
+    desc: "while लूपमध्ये i वाढवला नाही तर लूप थांबत नाही! लूप १ ते ५ पर्यंतच चालेल असा दुरुस्त करा.",
+    code: 'i = 1\nwhile i <= 5:\n    print(i)\n    # येथे i वाढवण्याची ओळ लिहा!\n    break'
+  }
+];
+
+const REAL_PROJECTS = [
+  {
+    title: "🏦 बँक EMI आणि व्याज कॅल्क्युलेटर",
+    desc: "कर्जाची रक्कम, व्याजदर आणि महिने यावरून अचूक मासिक हप्ता (EMI) व एकूण व्याज काढणारा बँकिंग प्रकल्प.",
+    code: `# बँक EMI कॅल्क्युलेटर
+muddal = 500000     # कर्ज रक्कम (₹)
+varshik_dar = 9.5   # वार्षिक व्याजदर (%)
+mahine = 60         # ५ वर्षे (६० महिने)
+
+r = varshik_dar / (12 * 100)
+emi = muddal * r * ((1 + r) ** mahine) / (((1 + r) ** mahine) - 1)
+ekun_bharna = emi * mahine
+ekun_vyaj = ekun_bharna - muddal
+
+print("====== बँक कर्ज EMI अहवाल ======")
+print(f"कर्ज रक्कम   : ₹ {muddal:,.2f}")
+print(f"मासिक EMI    : ₹ {emi:,.2f}")
+print(f"एकूण व्याज   : ₹ {ekun_vyaj:,.2f}")
+print(f"एकूण परतफेड : ₹ {ekun_bharna:,.2f}")`
+  },
+  {
+    title: "🧾 GST बिल जनरेटर (दुकान पावती)",
+    desc: "अनेक वस्तूंची यादी, १८% GST (CGST + SGST) आणि स्वच्छ फॉरमॅट केलेली पावती तयार करा.",
+    code: `# GST बिल जनरेटर
+vastu = [
+    ("लॅपटॉप बॅग", 1200, 1),
+    ("वायरलेस माऊस", 650, 2),
+    ("कीबोर्ड", 950, 1)
+]
+
+print("======= पाय-सहज स्टोअर बिल =======")
+up_ekun = 0
+for naav, dar, nag in vastu:
+    rakkam = dar * nag
+    up_ekun += rakkam
+    print(f"{naav:16} x{nag}  = ₹ {rakkam:,.2f}")
+
+cgst = up_ekun * 0.09
+sgst = up_ekun * 0.09
+ekun_bill = up_ekun + cgst + sgst
+print("----------------------------------")
+print(f"उप-एकूण      : ₹ {up_ekun:,.2f}")
+print(f"CGST (9%)    : ₹ {cgst:,.2f}")
+print(f"SGST (9%)    : ₹ {sgst:,.2f}")
+print(f"एकूण देय बिल : ₹ {ekun_bill:,.2f}")`
+  },
+  {
+    title: "🏠 घरगुती मासिक खर्च ट्रॅकर",
+    desc: "घरगुती खर्चाचे वर्गवारीनुसार विश्लेषण, बजेट शिल्लक आणि सर्वात जास्त खर्च कुठे झाला ते ओळखा.",
+    code: `# घरगुती मासिक खर्च ट्रॅकर
+pagar = 45000
+kharch = {
+    "किराणा": 9500,
+    "वीज व गॅस": 2800,
+    "शिक्षण": 6500,
+    "प्रवास": 3200,
+    "आरोग्य": 2000
+}
+
+ekun_kharch = sum(kharch.values())
+bachat = pagar - ekun_kharch
+sarvat_jasta = max(kharch, key=kharch.get)
+
+print("====== मासिक बजेट अहवाल ======")
+for k, v in kharch.items():
+    takke = (v / pagar) * 100
+    print(f"{k:12} : ₹ {v:6} ({takke:.1f}%)")
+print("------------------------------")
+print(f"एकूण खर्च : ₹ {ekun_kharch}")
+print(f"मासिक बचत : ₹ {bachat} ({(bachat/pagar)*100:.1f}%)")
+print(f"सर्वाधिक खर्च: {sarvat_jasta} (₹ {kharch[sarvat_jasta]})")`
+  },
+  {
+    title: "🔐 स्ट्रॉंग पासवर्ड जनरेटर",
+    desc: "Python च्या random आणि string मॉड्यूलचा वापर करून हॅक न होणारे सुरक्षित पासवर्ड क्षणात तयार करा.",
+    code: `import random, string
+
+def banva_password(lambi=12):
+    akshare = string.ascii_letters + string.digits + "@#$%&*"
+    return "".join(random.choice(akshare) for _ in range(lambi))
+
+print("तुमचे ५ सुरक्षित पासवर्ड:")
+for i in range(1, 6):
+    print(f"{i}. {banva_password(12)}")`
+  }
+];
+
+const QUIZ_QUESTIONS = [
+  { q: "१. Python मध्ये स्क्रीनवर उत्तर दाखवण्यासाठी कोणता कमांड वापरतात?", opts: ["show()", "print()", "display()", "echo()"], ans: 1 },
+  { q: "२. खालीलपैकी कोणता डेटा टाइप दशांश संख्येसाठी (उदा. 7.5) वापरला जातो?", opts: ["int", "str", "float", "bool"], ans: 2 },
+  { q: "३. Python मध्ये कमेंट (Comment) लिहिण्यासाठी कोणते चिन्ह वापरतात?", opts: ["//", "/*", "#", "--"], ans: 2 },
+  { q: "४. 10 % 3 याचे उत्तर काय येईल?", opts: ["3", "1", "0", "3.33"], ans: 1 },
+  { q: "५. 2 ** 3 याचा अर्थ आणि उत्तर काय?", opts: ["6", "8", "9", "5"], ans: 1 },
+  { q: "६. List (यादी) कोणत्या कंसात लिहितात?", opts: ["( )", "{ }", "[ ]", "< >"], ans: 2 },
+  { q: "७. Dictionary मध्ये माहिती कोणत्या स्वरूपात साठवली जाते?", opts: ["फक्त संख्या", "Key: Value जोडी", "फक्त मजकूर", "True/False"], ans: 1 },
+  { q: "८. List मध्ये शेवटी नवीन वस्तू जोडण्यासाठी कोणते फंक्शन वापरतात?", opts: ["add()", "push()", "append()", "insert_end()"], ans: 2 },
+  { q: "९. range(1, 5) मध्ये कोणकोणत्या संख्या येतात?", opts: ["1, 2, 3, 4, 5", "1, 2, 3, 4", "0, 1, 2, 3, 4", "2, 3, 4, 5"], ans: 1 },
+  { q: "१०. स्वतःचे फंक्शन तयार करण्यासाठी कोणता शब्द (Keyword) वापरतात?", opts: ["func", "create", "def", "function"], ans: 2 },
+  { q: "११. डुप्लिकेट (पुन्हा आलेल्या) संख्या आपोआप काढून टाकणारा डेटा प्रकार कोणता?", opts: ["List", "Tuple", "Set", "String"], ans: 2 },
+  { q: "१२. if अटीच्या खालील ओळीत स्पेस न सोडल्यास कोणता एरर येतो?", opts: ["NameError", "IndentationError", "ZeroDivisionError", "KeyError"], ans: 1 },
+  { q: "१३. वापरकर्त्याकडून माहिती घेण्यासाठी कोणता कमांड वापरतात?", opts: ["get()", "read()", "input()", "scan()"], ans: 2 },
+  { q: "१४. डेटा टेबल (CSV/Excel) विश्लेषणासाठी Python मधील सर्वात लोकप्रिय लायब्ररी कोणती?", opts: ["Pandas", "Math", "Random", "Time"], ans: 0 },
+  { q: "१५. len([10, 20, 30, 40]) चे उत्तर काय येईल?", opts: ["3", "4", "40", "100"], ans: 1 }
+];
+
+const CHEAT_SHEET = [
+  { title: "माहिती छापणे", code: 'print("नमस्कार")', desc: "स्क्रीनवर उत्तर दाखवते." },
+  { title: "व्हेरिएबल", code: 'naav = "अमोल"\nvay = 35', desc: "माहिती साठवून ठेवते." },
+  { title: "इनपुट घेणे", code: 'x = int(input("अंक: "))', desc: "वापरकर्त्याकडून अंक घेते." },
+  { title: "निर्णय (If-Else)", code: 'if x > 10:\n    print("मोठा")\nelse:\n    print("लहान")', desc: "अटीनुसार निर्णय घेते." },
+  { title: "For लूप", code: 'for i in range(1, 6):\n    print(i)', desc: "१ ते ५ वेळा काम करते." },
+  { title: "List (यादी)", code: 'a = [10, 20, 30]\na.append(40)', desc: "अनेक माहितीची यादी." },
+  { title: "Dictionary", code: 'd = {"a": 1, "b": 2}\nprint(d["a"])', desc: "Key-Value जोडी." },
+  { title: "Function", code: 'def add(a, b):\n    return a + b', desc: "स्वतःचा कमांड." },
+  { title: "Pandas CSV वाचन", code: 'import pandas as pd\ndf = pd.read_csv("/data.csv")\nprint(df.head())', desc: "CSV डेटा टेबल वाचते." },
+  { title: "Matplotlib चार्ट", code: 'import matplotlib.pyplot as plt\nplt.plot([1,2,3], [10,25,18])\nplt.show()', desc: "लाइव्ह ग्राफ काढते." }
+];
+
+const DEFAULT_CSV = `Month,City,Sales,Expenses,Customers
+Jan,Pune,45000,28000,120
+Feb,Pune,52000,31000,138
+Mar,Pune,61000,35000,165
+Apr,Mumbai,78000,48000,210
+May,Mumbai,84000,51000,228
+Jun,Nashik,39000,22000,105
+Jul,Nashik,44000,25000,118
+Aug,Kashti,36000,18000,98
+Sep,Kashti,42000,20000,115
+Oct,Pune,68000,37000,182
+Nov,Mumbai,91000,53000,245
+Dec,Kashti,54000,24000,148`;
+
+// ================= 2. GLOBAL STATE & PYODIDE =================
+let pyodide = null;
+let pyodideReady = false;
+let analyticsReady = false;
+let currentCsvText = DEFAULT_CSV;
+let currentCsvName = "sample_sales.csv";
+let currentLessonIdx = 0;
+let completedLessons = JSON.parse(localStorage.getItem("pysahaj_completed") || "[]");
+let codeVault = JSON.parse(localStorage.getItem("pysahaj_vault") || "[]");
+let traceSteps = [];
+let currentTraceIdx = 0;
+let autoTraceTimer = null;
+let lastRunOutput = "";
+let lastQuizScore = 0;
+let deferredPwaPrompt = null;
+
+async function initPyodideEngine() {
+  const dot = document.getElementById("statusDot");
+  const txt = document.getElementById("statusText");
+  try {
+    if (typeof loadPyodide === "undefined") throw new Error("Offline");
+    pyodide = await loadPyodide();
+    pyodide.FS.writeFile("/data.csv", currentCsvText);
+    pyodideReady = true;
+    dot.className = "status-dot ready";
+    txt.textContent = "Python 3.12 तयार ✅";
+  } catch (e) {
+    pyodideReady = false;
+    dot.className = "status-dot offline";
+    txt.textContent = "ऑफलाईन सिम्युलेटर मोड";
+  }
+}
+
+async function loadAnalyticsLibs() {
+  if (!pyodideReady) {
+    alert("प्रथम Python इंजिन लोड होऊ द्या (इंटरनेट आवश्यक आहे).");
+    return false;
+  }
+  if (analyticsReady) return true;
+  const btn = document.getElementById("loadAnalyticsBtn");
+  const txt = document.getElementById("statusText");
+  btn.textContent = "⏳ Pandas + Matplotlib लोड होत आहे...";
+  btn.disabled = true;
+  txt.textContent = "Pandas लोड होत आहे...";
+  try {
+    await pyodide.loadPackage(["numpy", "pandas", "matplotlib"]);
+    analyticsReady = true;
+    btn.textContent = "✅ Pandas + Matplotlib तयार!";
+    txt.textContent = "Python + Pandas तयार ✅";
+    return true;
+  } catch (e) {
+    btn.textContent = "⚠️ पुन्हा प्रयत्न करा";
+    btn.disabled = false;
+    alert("लायब्ररी लोड करताना अडचण आली. कृपया इंटरनेट तपासा.");
+    return false;
+  }
+}
+
+// ================= 3. SIDEBAR, LESSONS & MODES =================
+function renderSidebar() {
+  const container = document.getElementById("lessonList");
+  container.innerHTML = "";
+  let lastLevel = "";
+  LESSONS.forEach((l, idx) => {
+    if (l.level !== lastLevel) {
+      const h = document.createElement("div");
+      h.className = "sidebar-section-title";
+      h.textContent = l.level;
+      container.appendChild(h);
+      lastLevel = l.level;
+    }
+    const btn = document.createElement("button");
+    btn.className = "lesson-item" + (idx === currentLessonIdx ? " active" : "");
+    const done = completedLessons.includes(l.id);
+    btn.innerHTML = `<span>${l.title}</span><span>${done ? "✅" : "○"}</span>`;
+    btn.onclick = () => {
+      loadLesson(idx);
+      switchMode("learn");
+      if (window.innerWidth <= 980) toggleSidebar(false);
+    };
+    container.appendChild(btn);
+  });
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = LESSONS.length - 1;
+  const doneCount = completedLessons.filter(id => id < total).length;
+  const pct = Math.round((doneCount / total) * 100);
+  document.getElementById("progressText").textContent = pct + "%";
+  document.getElementById("progressBar").style.width = pct + "%";
+}
+
+function loadLesson(idx) {
+  currentLessonIdx = idx;
+  const l = LESSONS[idx];
+  document.getElementById("lessonLevel").textContent = l.level;
+  document.getElementById("lessonTitle").textContent = l.title;
+  document.getElementById("lessonDesc").textContent = l.desc;
+  document.getElementById("lessonAnalogy").textContent = l.analogy;
+  document.getElementById("codeEditor").value = l.code;
+  document.getElementById("challengeText").textContent = l.challenge;
+  document.getElementById("challengeFeedback").style.display = "none";
+  document.getElementById("tracerPanel").style.display = "none";
+  document.getElementById("flowchartPanel").style.display = "none";
+  document.getElementById("plotContainer").style.display = "none";
+  document.getElementById("marathiErrorBox").style.display = "none";
+  document.getElementById("outputConsole").textContent = "▶ 'कोड चालवा (Run)' दाबून उत्तर पहा...";
+  document.getElementById("outputConsole").classList.remove("error");
+  renderSidebar();
+}
+
+function resetLessonCode() { document.getElementById("codeEditor").value = LESSONS[currentLessonIdx].code; }
+function nextLesson() { if (currentLessonIdx < LESSONS.length - 1) loadLesson(currentLessonIdx + 1); }
+
+function switchMode(mode) {
+  document.querySelectorAll(".mode-tab").forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
+  document.querySelectorAll(".view-section").forEach(v => v.classList.remove("active"));
+  document.getElementById(mode + "View").classList.add("active");
+}
+
+// ================= 4. PYTHON EXECUTION (+ MATPLOTLIB IMAGE CAPTURE) =================
+function translateErrorToMarathi(errText) {
+  if (errText.includes("SyntaxError")) return "🔴 <strong>व्याकरण चूक (SyntaxError):</strong> कोडमध्ये कंस (), अवतरण चिन्ह (\" \"), किंवा कोलन (:) राहून गेला आहे.";
+  if (errText.includes("IndentationError")) return "🔴 <strong>स्पेसची चूक (IndentationError):</strong> if, for, while किंवा def च्या खालील ओळीत ४ स्पेस सोडणे गरजेचे आहे.";
+  if (errText.includes("NameError")) return "🔴 <strong>नावाची चूक (NameError):</strong> व्हेरिएबल किंवा कमांडचे स्पेलिंग चुकले आहे किंवा ते आधी तयार केलेले नाही.";
+  if (errText.includes("ZeroDivisionError")) return "🔴 <strong>शून्याने भागाकार:</strong> कोणत्याही संख्येला 0 ने भागता येत नाही!";
+  if (errText.includes("TypeError")) return "🔴 <strong>प्रकाराची चूक (TypeError):</strong> मजकूर (str) आणि संख्या (int) यांची थेट बेरीज करू नका; str() किंवा स्वल्पविराम (,) वापरा.";
+  if (errText.includes("IndexError")) return "🔴 <strong>यादीची मर्यादा ओलांडली (IndexError):</strong> List मध्ये अस्तित्वात नसलेला क्रमांक शोधत आहात (मोजणी 0 पासून सुरू होते).";
+  if (errText.includes("KeyError")) return "🔴 <strong>चावी सापडली नाही (KeyError):</strong> Dictionary मध्ये दिलेली Key उपलब्ध नाही.";
+  if (errText.includes("ModuleNotFoundError")) return "🔴 <strong>लायब्ररी लोड नाही:</strong> Pandas किंवा Matplotlib साठी '📊 डेटा लॅब' टॅबमधील 'लोड करा' बटण दाबा.";
+  return "🔴 <strong>कोडमध्ये चूक आढळली:</strong> वरील इंग्रजी एररमधील शेवटची ओळ आणि ओळ क्रमांक (line) तपासा.";
+}
+
+async function runPythonCode() {
+  const code = document.getElementById("codeEditor").value;
+  const outEl = document.getElementById("outputConsole");
+  const errBox = document.getElementById("marathiErrorBox");
+  const plotBox = document.getElementById("plotContainer");
+  const timeEl = document.getElementById("execTime");
+  errBox.style.display = "none";
+  plotBox.style.display = "none";
+  outEl.classList.remove("error");
+
+  // Auto-load analytics libs if code imports pandas/matplotlib/numpy
+  if (pyodideReady && !analyticsReady && /\b(pandas|matplotlib|numpy)\b/.test(code)) {
+    outEl.textContent = "⏳ Pandas / Matplotlib पॅकेजेस लोड होत आहेत (फक्त पहिल्यांदाच वेळ लागतो)...";
+    const ok = await loadAnalyticsLibs();
+    if (!ok) return;
+  }
+
+  const t0 = performance.now();
+
+  if (!pyodideReady) {
+    const lines = [];
+    const printRegex = /print\((.*)\)/g;
+    let m;
+    while ((m = printRegex.exec(code)) !== null) lines.push(m[1].replace(/['"]/g, ""));
+    lastRunOutput = lines.join("\n");
+    outEl.textContent = lines.length ? lastRunOutput + "\n\n(टीप: पूर्ण Python 3.12 साठी इंटरनेट सुरू करून रिफ्रेश करा.)" : "ऑफलाईन मोडमध्ये फक्त सोपे print() चालते. पूर्ण Python साठी इंटरनेट जोडा.";
+    return;
+  }
+
+  try {
+    pyodide.FS.writeFile("/data.csv", currentCsvText);
+    pyodide.globals.set("__user_code__", code);
+    const runner = `
+import sys, io, builtins, base64, json
+_buf = io.StringIO()
+_old_out = sys.stdout
+sys.stdout = _buf
+_plot_b64 = ""
+
+def _browser_input(prompt_text=""):
+    import js
+    res = js.prompt(str(prompt_text))
+    if res is None:
+        return ""
+    print(str(prompt_text) + str(res))
+    return str(res)
+
+builtins.input = _browser_input
+
+try:
+    if "matplotlib" in __user_code__ or "plt" in __user_code__:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        plt.clf()
+        plt.close("all")
+        def _custom_show(*args, **kwargs):
+            global _plot_b64
+            img_buf = io.BytesIO()
+            plt.tight_layout()
+            plt.savefig(img_buf, format="png", dpi=130, facecolor="#FFFDF4")
+            img_buf.seek(0)
+            _plot_b64 = base64.b64encode(img_buf.read()).decode("utf-8")
+        plt.show = _custom_show
+
+    exec(__user_code__, {})
+
+    if not _plot_b64 and ("matplotlib" in __user_code__ or "plt" in __user_code__):
+        import matplotlib.pyplot as plt
+        if plt.get_fignums():
+            img_buf = io.BytesIO()
+            plt.tight_layout()
+            plt.savefig(img_buf, format="png", dpi=130, facecolor="#FFFDF4")
+            img_buf.seek(0)
+            _plot_b64 = base64.b64encode(img_buf.read()).decode("utf-8")
+finally:
+    sys.stdout = _old_out
+
+json.dumps({"out": _buf.getvalue(), "plot": _plot_b64})
+`;
+    const resJson = await pyodide.runPythonAsync(runner);
+    const resObj = JSON.parse(resJson);
+    const ms = Math.round(performance.now() - t0);
+    lastRunOutput = resObj.out || "";
+    outEl.textContent = lastRunOutput.trim() ? lastRunOutput : (resObj.plot ? "✅ चार्ट खाली तयार झाला आहे!" : "(कोड यशस्वीरीत्या चालला.)");
+    timeEl.textContent = `वेळ: ${ms} ms`;
+
+    if (resObj.plot) {
+      document.getElementById("plotImage").src = "data:image/png;base64," + resObj.plot;
+      plotBox.style.display = "block";
+    }
+  } catch (err) {
+    const errStr = err.toString();
+    lastRunOutput = "";
+    outEl.classList.add("error");
+    outEl.textContent = errStr;
+    errBox.innerHTML = translateErrorToMarathi(errStr);
+    errBox.style.display = "block";
+    timeEl.textContent = "एरर";
+  }
+}
+
+function downloadPlotImage() {
+  const src = document.getElementById("plotImage").src;
+  if (!src) return;
+  const a = document.createElement("a");
+  a.href = src;
+  a.download = "PySahaj-Chart.png";
+  a.click();
+}
+
+function clearOutput() {
+  document.getElementById("outputConsole").textContent = "";
+  document.getElementById("marathiErrorBox").style.display = "none";
+  document.getElementById("tracerPanel").style.display = "none";
+  document.getElementById("flowchartPanel").style.display = "none";
+  document.getElementById("plotContainer").style.display = "none";
+}
+
+// ================= 5. STEP TRACER & AUTO FLOWCHART =================
+async function runStepTracer() {
+  if (!pyodideReady) { alert("ट्रेसरसाठी Python इंजिन लोड होणे आवश्यक आहे."); return; }
+  const code = document.getElementById("codeEditor").value;
+  try {
+    pyodide.globals.set("__trace_code__", code);
+    const tracerPy = `
+import sys, io, json, builtins
+_steps = []
+_buf = io.StringIO()
+_old_out = sys.stdout
+sys.stdout = _buf
+def _b_input(p=""):
+    import js
+    r = js.prompt(str(p))
+    return "" if r is None else str(r)
+builtins.input = _b_input
+
+def _tracer(frame, event, arg):
+    if frame.f_code.co_filename == "<user>" and event == "line":
+        if len(_steps) < 120:
+            locs = {}
+            for k, v in frame.f_locals.items():
+                if not k.startswith("__") and not callable(v):
+                    try: locs[k] = repr(v)[:60]
+                    except: locs[k] = str(type(v))
+            _steps.append({"line": frame.f_lineno, "locals": locs, "out": _buf.getvalue()})
+    return _tracer
+
+try:
+    compiled = compile(__trace_code__, "<user>", "exec")
+    sys.settrace(_tracer)
+    exec(compiled, {})
+finally:
+    sys.settrace(None)
+    sys.stdout = _old_out
+json.dumps(_steps)
+`;
+    const jsonStr = await pyodide.runPythonAsync(tracerPy);
+    traceSteps = JSON.parse(jsonStr);
+    if (!traceSteps.length) { alert("ट्रेस करण्यासाठी कोडमध्ये ओळी नाहीत."); return; }
+    currentTraceIdx = 0;
+    document.getElementById("tracerPanel").style.display = "block";
+    renderTraceFrame();
+  } catch (err) {
+    document.getElementById("outputConsole").classList.add("error");
+    document.getElementById("outputConsole").textContent = err.toString();
+    document.getElementById("marathiErrorBox").innerHTML = translateErrorToMarathi(err.toString());
+    document.getElementById("marathiErrorBox").style.display = "block";
+  }
+}
+
+function renderTraceFrame() {
+  const step = traceSteps[currentTraceIdx];
+  const lines = document.getElementById("codeEditor").value.split("\n");
+  document.getElementById("traceCounter").textContent = `${currentTraceIdx + 1}/${traceSteps.length}`;
+  document.getElementById("tracerCodeView").innerHTML = lines.map((ln, i) => {
+    const safe = ln.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    return `<div class="trace-line ${(i+1)===step.line ? "current" : ""}">${i+1}. ${safe || " "}</div>`;
+  }).join("");
+  const entries = Object.entries(step.locals);
+  document.getElementById("tracerMemory").innerHTML = entries.length
+    ? entries.map(([k, v]) => `<div class="mem-item"><strong>${k}</strong><span>${v}</span></div>`).join("")
+    : `<div style="font-size:0.78rem; color:var(--text-muted);">अद्याप कोणतेही व्हेरिएबल नाही.</div>`;
+  document.getElementById("outputConsole").textContent = step.out || "(आउटपुट तयार होत आहे...)";
+}
+
+function traceStep(dir) {
+  if (!traceSteps.length) return;
+  currentTraceIdx = Math.max(0, Math.min(traceSteps.length - 1, currentTraceIdx + dir));
+  renderTraceFrame();
+}
+
+function toggleAutoTrace() {
+  const btn = document.getElementById("autoTraceBtn");
+  if (autoTraceTimer) { clearInterval(autoTraceTimer); autoTraceTimer = null; btn.textContent = "▶ ऑटो"; return; }
+  btn.textContent = "⏸ थांबवा";
+  autoTraceTimer = setInterval(() => {
+    if (currentTraceIdx < traceSteps.length - 1) { currentTraceIdx++; renderTraceFrame(); }
+    else { clearInterval(autoTraceTimer); autoTraceTimer = null; btn.textContent = "▶ ऑटो"; }
+  }, 850);
+}
+
+function generateFlowchart() {
+  const code = document.getElementById("codeEditor").value;
+  const lines = code.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+  const canvas = document.getElementById("flowchartCanvas");
+  const nodes = [`<div class="fc-node fc-start">🚀 सुरुवात (START)</div>`];
+
+  lines.forEach(ln => {
+    const safe = ln.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    nodes.push(`<div class="fc-arrow">↓</div>`);
+    if (/^(if|elif)\s+/.test(ln)) {
+      nodes.push(`<div class="fc-node fc-decision">❓ अट तपासा: ${safe}</div>`);
+    } else if (/^else\s*:/.test(ln)) {
+      nodes.push(`<div class="fc-node fc-decision">🔀 अन्यथा (Else): जर वरील अट खोटी असेल</div>`);
+    } else if (/^(for|while)\s+/.test(ln)) {
+      nodes.push(`<div class="fc-node fc-loop">🔁 लूप (पुनरावृत्ती): ${safe}</div>`);
+    } else if (/^def\s+/.test(ln)) {
+      nodes.push(`<div class="fc-node fc-start">⚙️ फंक्शन व्याख्या: ${safe}</div>`);
+    } else if (/^print\s*\(/.test(ln)) {
+      nodes.push(`<div class="fc-node fc-process">🖥️ आउटपुट दाखवा: ${safe}</div>`);
+    } else {
+      nodes.push(`<div class="fc-node fc-process">⚡ क्रिया: ${safe}</div>`);
+    }
+  });
+  nodes.push(`<div class="fc-arrow">↓</div>`);
+  nodes.push(`<div class="fc-node fc-start">🏁 शेवट (END)</div>`);
+  canvas.innerHTML = nodes.join("");
+  document.getElementById("flowchartPanel").style.display = "block";
+}
+
+// ================= 6. DATA ANALYTICS LAB (CSV + PANDAS + MATPLOTLIB) =================
+function renderCsvPreview(csvStr) {
+  const rows = csvStr.trim().split(/\r?\n/).slice(0, 10);
+  if (!rows.length) return;
+  const headers = rows[0].split(",");
+  let html = `<table class="csv-table"><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>`;
+  for (let i = 1; i < rows.length; i++) {
+    const cols = rows[i].split(",");
+    html += `<tr>${cols.map(c => `<td>${c}</td>`).join("")}</tr>`;
+  }
+  html += `</tbody></table>`;
+  document.getElementById("csvPreviewWrap").innerHTML = html;
+}
+
+function handleCsvUpload(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    currentCsvText = e.target.result;
+    currentCsvName = file.name;
+    document.getElementById("csvStatusBadge").textContent = `सध्या फाईल: ${file.name} (अपलोड झाली ✅)`;
+    renderCsvPreview(currentCsvText);
+    if (pyodideReady) pyodide.FS.writeFile("/data.csv", currentCsvText);
+  };
+  reader.readAsText(file);
+}
+
+function loadSampleDataset() {
+  currentCsvText = DEFAULT_CSV;
+  currentCsvName = "sample_sales.csv";
+  document.getElementById("csvStatusBadge").textContent = "सध्या फाईल: sample_sales.csv (तयार ✅)";
+  renderCsvPreview(currentCsvText);
+  if (pyodideReady) pyodide.FS.writeFile("/data.csv", currentCsvText);
+}
+
+async function runAnalyticsTemplate(type) {
+  const templates = {
+    summary: `import pandas as pd
+
+df = pd.read_csv("/data.csv")
+print("📋 पहिले ५ रेकॉर्ड्स:")
+print(df.head())
+print("\\n📊 एकूण माहिती:")
+print("एकूण ओळी:", len(df))
+if "Sales" in df.columns and "Expenses" in df.columns:
+    df["Profit"] = df["Sales"] - df["Expenses"]
+    print("एकूण विक्री (Sales): ₹", df["Sales"].sum())
+    print("एकूण खर्च (Expenses): ₹", df["Expenses"].sum())
+    print("एकूण नफा (Profit): ₹", df["Profit"].sum())`,
+
+    bar: `import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("/data.csv")
+city_sales = df.groupby("City")["Sales"].sum().sort_values(ascending=False)
+print(city_sales)
+
+plt.figure(figsize=(7, 4))
+colors = ["#7A0C1E", "#9B1B30", "#D99B26", "#B45309"]
+city_sales.plot(kind="bar", color=colors[:len(city_sales)], edgecolor="#4A040E")
+plt.title("City-wise Total Sales (PySahaj Analytics)", fontsize=13, color="#4A040E", fontweight="bold")
+plt.ylabel("Sales (INR)")
+plt.xticks(rotation=0)
+plt.grid(axis="y", linestyle="--", alpha=0.4)
+plt.show()`,
+
+    line: `import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("/data.csv")
+plt.figure(figsize=(8, 4))
+plt.plot(df["Month"], df["Sales"], marker="o", color="#7A0C1E", linewidth=2.5, label="Sales")
+plt.plot(df["Month"], df["Expenses"], marker="s", color="#D99B26", linewidth=2.5, label="Expenses")
+plt.title("Monthly Sales vs Expenses Trend", fontsize=13, color="#4A040E", fontweight="bold")
+plt.ylabel("Amount (INR)")
+plt.legend()
+plt.grid(True, linestyle="--", alpha=0.4)
+plt.show()`,
+
+    pie: `import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("/data.csv")
+df["Profit"] = df["Sales"] - df["Expenses"]
+city_profit = df.groupby("City")["Profit"].sum()
+print("शहरानुसार नफा:\\n", city_profit)
+
+plt.figure(figsize=(6, 5))
+plt.pie(city_profit, labels=city_profit.index, autopct="%1.1f%%",
+        colors=["#7A0C1E", "#D99B26", "#9B1B30", "#F59E0B"], startangle=140)
+plt.title("Profit Share by City", fontsize=13, color="#4A040E", fontweight="bold")
+plt.show()`
+  };
+
+  switchMode("learn");
+  document.getElementById("codeEditor").value = templates[type];
+  await runPythonCode();
+}
+
+// ================= 7. BUG HUNTER & PROJECTS RENDER =================
+function renderBugHunter() {
+  const grid = document.getElementById("bugGrid");
+  grid.innerHTML = BUG_CHALLENGES.map((b, i) => `
+    <div class="feature-tile">
+      <span class="lesson-tag" style="width:fit-content;">${b.level}</span>
+      <h3>${b.title}</h3>
+      <p>${b.desc}</p>
+      <button class="btn btn-maroon" onclick="openInEditor(BUG_CHALLENGES[${i}].code)">🔧 चूक दुरुस्त करा</button>
+    </div>
+  `).join("");
+}
+
+function renderProjects() {
+  const grid = document.getElementById("projectGrid");
+  grid.innerHTML = REAL_PROJECTS.map((p, i) => `
+    <div class="feature-tile">
+      <h3>${p.title}</h3>
+      <p>${p.desc}</p>
+      <button class="btn btn-gold" onclick="openInEditor(REAL_PROJECTS[${i}].code, true)">▶ प्रकल्प चालवून पहा</button>
+    </div>
+  `).join("");
+}
+
+async function openInEditor(code, autoRun = false) {
+  switchMode("learn");
+  document.getElementById("codeEditor").value = code;
+  if (autoRun) await runPythonCode();
+}
+
+// ================= 8. QUIZ & CERTIFICATE GENERATOR =================
+function renderQuiz() {
+  const box = document.getElementById("quizContainer");
+  box.innerHTML = QUIZ_QUESTIONS.map((item, qi) => `
+    <div class="quiz-q">
+      <h4>${item.q}</h4>
+      ${item.opts.map((opt, oi) => `
+        <label class="quiz-opt">
+          <input type="radio" name="q_${qi}" value="${oi}"> ${opt}
+        </label>
+      `).join("")}
+    </div>
+  `).join("");
+  document.getElementById("quizResultBox").style.display = "none";
+  document.getElementById("certSection").style.display = "none";
+}
+
+function submitQuiz() {
+  let score = 0;
+  QUIZ_QUESTIONS.forEach((item, qi) => {
+    const sel = document.querySelector(`input[name="q_${qi}"]:checked`);
+    if (sel && parseInt(sel.value) === item.ans) score++;
+  });
+  lastQuizScore = score;
+  const pct = Math.round((score / QUIZ_QUESTIONS.length) * 100);
+  const res = document.getElementById("quizResultBox");
+  res.style.display = "block";
+  if (pct >= 60) {
+    res.className = "challenge-feedback ok";
+    res.innerHTML = `🎉 अभिनंदन! तुम्ही <strong>${score}/${QUIZ_QUESTIONS.length} (${pct}%)</strong> गुण मिळवून परीक्षा पास केली आहे! खाली तुमचे नाव टाकून प्रमाणपत्र डाउनलोड करा.`;
+    document.getElementById("certSection").style.display = "block";
+  } else {
+    res.className = "challenge-feedback fail";
+    res.innerHTML = `तुम्हाला <strong>${score}/${QUIZ_QUESTIONS.length} (${pct}%)</strong> गुण मिळाले. प्रमाणपत्रासाठी किमान ६०% (९ गुण) आवश्यक आहेत. पुन्हा प्रयत्न करा!`;
+    document.getElementById("certSection").style.display = "none";
+  }
+}
+
+function generateCertificate() {
+  const name = document.getElementById("certNameInput").value.trim() || "विद्यार्थी / Learner";
+  const canvas = document.getElementById("certCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+
+  // Cream background
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, "#FFFDF2");
+  grad.addColorStop(1, "#FDEFB2");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Outer Maroon Border
+  ctx.strokeStyle = "#7A0C1E";
+  ctx.lineWidth = 22;
+  ctx.strokeRect(24, 24, W - 48, H - 48);
+
+  // Inner Gold Border
+  ctx.strokeStyle = "#D99B26";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(48, 48, W - 96, H - 96);
+
+  // Header Ribbon
+  ctx.fillStyle = "#7A0C1E";
+  ctx.fillRect(180, 82, W - 360, 74);
+  ctx.fillStyle = "#FFFDF0";
+  ctx.font = "bold 36px 'Noto Sans Devanagari', sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("PySahaj (पाय-सहज) • प्रमाणपत्र", W / 2, 132);
+
+  // Subtitle
+  ctx.fillStyle = "#4A040E";
+  ctx.font = "bold 24px 'Noto Sans Devanagari', sans-serif";
+  ctx.fillText("CERTIFICATE OF ACHIEVEMENT", W / 2, 205);
+
+  ctx.fillStyle = "#6B4246";
+  ctx.font = "22px 'Noto Sans Devanagari', sans-serif";
+  ctx.fillText("हे प्रमाणित करण्यात येते की,", W / 2, 265);
+
+  // Recipient Name
+  ctx.fillStyle = "#7A0C1E";
+  ctx.font = "bold 54px 'Noto Sans Devanagari', sans-serif";
+  ctx.fillText(name, W / 2, 345);
+
+  // Gold Underline
+  ctx.strokeStyle = "#D99B26";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(300, 368);
+  ctx.lineTo(W - 300, 368);
+  ctx.stroke();
+
+  // Body Text
+  const pct = Math.round((lastQuizScore / QUIZ_QUESTIONS.length) * 100);
+  ctx.fillStyle = "#2C0B0E";
+  ctx.font = "24px 'Noto Sans Devanagari', sans-serif";
+  ctx.fillText("यांनी PySahaj v2.0 (पाय-सहज) मराठी Python व Data Analytics अभ्यासक्रम", W / 2, 435);
+  ctx.fillText(`व अंतिम परीक्षा ${lastQuizScore}/${QUIZ_QUESTIONS.length} (${pct}%) गुणांसह यशस्वीरीत्या पूर्ण केली आहे.`, W / 2, 478);
+
+  // Gold Seal
+  ctx.beginPath();
+  ctx.arc(W / 2, 600, 58, 0, Math.PI * 2);
+  ctx.fillStyle = "#D99B26";
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#7A0C1E";
+  ctx.stroke();
+  ctx.fillStyle = "#4A040E";
+  ctx.font = "bold 26px sans-serif";
+  ctx.fillText("PySahaj", W / 2, 598);
+  ctx.font = "bold 16px sans-serif";
+  ctx.fillText("VERIFIED", W / 2, 622);
+
+  // Date & Creator Signature
+  const today = new Date().toLocaleDateString("mr-IN");
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#4A040E";
+  ctx.font = "bold 20px 'Noto Sans Devanagari', sans-serif";
+  ctx.fillText(`दिनांक: ${today}`, 110, 690);
+  ctx.font = "18px sans-serif";
+  ctx.fillText("PySahaj v2.0 Studio", 110, 720);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#7A0C1E";
+  ctx.font = "italic bold 26px Georgia, serif";
+  ctx.fillText("Amol Pramod Doiphode", W - 110, 682);
+  ctx.fillStyle = "#4A040E";
+  ctx.font = "bold 19px 'Noto Sans Devanagari', sans-serif";
+  ctx.fillText("निर्मिती: श्री. अमोल प्रमोद डोईफोडे", W - 110, 718);
+
+  canvas.style.display = "inline-block";
+  document.getElementById("dlCertBtn").style.display = "inline-flex";
+  document.getElementById("printCertBtn").style.display = "inline-flex";
+}
+
+function downloadCertificate() {
+  const canvas = document.getElementById("certCanvas");
+  const a = document.createElement("a");
+  a.href = canvas.toDataURL("image/png");
+  a.download = "PySahaj-Certificate.png";
+  a.click();
+}
+
+function printCertificatePDF() {
+  const dataUrl = document.getElementById("certCanvas").toDataURL("image/png");
+  const w = window.open("", "_blank");
+  w.document.write(`<html><head><title>PySahaj Certificate</title><style>body{margin:0;display:flex;justify-content:center;align-items:center;height:100vh;background:#fff;}img{max-width:100%;max-height:100vh;}</style></head><body><img src="${dataUrl}" onload="window.print();"></body></html>`);
+  w.document.close();
+}
+
+// ================= 9. CODE VAULT & .PY EXPORT =================
+function saveToVaultPrompt() {
+  const code = document.getElementById("codeEditor").value.trim();
+  if (!code) { alert("एडिटरमध्ये सेव्ह करण्यासाठी कोड नाही."); return; }
+  const title = prompt("या कोडला एक नाव द्या (उदा. माझा व्याज कोड):", "माझा पायथन कोड " + (codeVault.length + 1));
+  if (!title) return;
+  codeVault.unshift({ id: Date.now(), title, code, date: new Date().toLocaleDateString("mr-IN") });
+  localStorage.setItem("pysahaj_vault", JSON.stringify(codeVault));
+  renderVault();
+  alert("✅ कोड 'माझे कोड्स' मध्ये सेव्ह झाला!");
+}
+
+function renderVault() {
+  const grid = document.getElementById("vaultGrid");
+  if (!codeVault.length) {
+    grid.innerHTML = `<div style="color:var(--text-muted); font-size:0.88rem;">अद्याप कोणताही कोड सेव्ह केलेला नाही. एडिटरमधील '💾 सेव्ह' बटण वापरून तुमचे कोड येथे जतन करा.</div>`;
+    return;
+  }
+  grid.innerHTML = codeVault.map((v, idx) => `
+    <div class="feature-tile">
+      <span style="font-size:0.74rem; color:var(--text-muted);">📅 ${v.date}</span>
+      <h3>📄 ${v.title}</h3>
+      <p style="font-family:'JetBrains Mono',monospace; font-size:0.76rem; white-space:pre-wrap; max-height:70px; overflow:hidden;">${v.code.replace(/</g,"&lt;")}</p>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-maroon" style="padding:6px 10px; font-size:0.76rem;" onclick="openInEditor(codeVault[${idx}].code, false)">📂 उघडा</button>
+        <button class="btn btn-gold" style="padding:6px 10px; font-size:0.76rem;" onclick="downloadPyFile(codeVault[${idx}].code, codeVault[${idx}].title)">⬇ .py</button>
+        <button class="btn btn-cream" style="padding:6px 10px; font-size:0.76rem;" onclick="deleteVaultItem(${v.id})">🗑️</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function deleteVaultItem(id) {
+  codeVault = codeVault.filter(v => v.id !== id);
+  localStorage.setItem("pysahaj_vault", JSON.stringify(codeVault));
+  renderVault();
+}
+
+function downloadPyFile(customCode, customName) {
+  const code = customCode || document.getElementById("codeEditor").value;
+  const safeName = (customName || "pysahaj_script").replace(/[^a-zA-Z0-9_\u0900-\u097F-]/g, "_") + ".py";
+  const blob = new Blob([code], { type: "text/x-python;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = safeName;
+  a.click();
+}
+
+// ================= 10. MINI CHALLENGE & AI GURU =================
+async function verifyChallenge() {
+  await runPythonCode();
+  const l = LESSONS[currentLessonIdx];
+  const fb = document.getElementById("challengeFeedback");
+  fb.style.display = "block";
+  if (l.check(document.getElementById("codeEditor").value, lastRunOutput)) {
+    fb.className = "challenge-feedback ok";
+    fb.textContent = "🎉 शाब्बास! तुमचा सराव बरोबर आला आहे. हा धडा पूर्ण झाला.";
+    if (!completedLessons.includes(l.id)) {
+      completedLessons.push(l.id);
+      localStorage.setItem("pysahaj_completed", JSON.stringify(completedLessons));
+      renderSidebar();
+    }
+  } else {
+    fb.className = "challenge-feedback fail";
+    fb.textContent = "🤔 अजून थोडा प्रयत्न करा! सराव नीट वाचा किंवा '💡 हिंट पहा' दाबा.";
+  }
+}
+
+function showChallengeHint() {
+  const fb = document.getElementById("challengeFeedback");
+  fb.style.display = "block";
+  fb.className = "challenge-feedback ok";
+  fb.textContent = "💡 हिंट: " + LESSONS[currentLessonIdx].hint;
+}
+
+const BUILTIN_KB = [
+  { keys: ["पाढा", "पाढे", "table"], title: "पाढा छापण्याचा पायथन कोड", explain: "कोणत्याही संख्येचा पाढा छापण्यासाठी <strong>for लूप</strong> वापरतात.", code: 'sankhya = 5\nfor i in range(1, 11):\n    print(f"{sankhya} x {i} = {sankhya * i}")', steps: "लूप १ ते १० पर्यंत फिरून संख्येचा गुणाकार छापतो." },
+  { keys: ["सम", "विषम", "even", "odd"], title: "सम की विषम संख्या ओळखणे", explain: "संख्येला २ ने भागल्यावर बाकी <code>%</code> शून्य उरली तर सम, नाहीतर विषम.", code: 'n = 17\nprint("सम संख्या" if n % 2 == 0 else "विषम संख्या")', steps: "n % 2 ने बाकी तपासली जाते." },
+  { keys: ["व्याज", "interest", "बँक", "emi"], title: "सरळ व्याज कॅल्क्युलेटर", explain: "सूत्र: <strong>(मुद्दल × दर × वर्षे) ÷ १००</strong>.", code: 'muddal, dar, varsh = 50000, 8.5, 2\nvyaj = (muddal * dar * varsh) / 100\nprint("व्याज: ₹", vyaj, "| एकूण: ₹", muddal + vyaj)', steps: "मुद्दल, दर आणि वर्षे यांचा गुणाकार करून १०० ने भागले." },
+  { keys: ["pandas", "csv", "डेटा", "data"], title: "Pandas ने CSV फाईल वाचणे", explain: "Pandas मधील <code>pd.read_csv()</code> वापरून कोणतीही CSV फाईल टेबल स्वरूपात वाचता येते.", code: 'import pandas as pd\ndf = pd.read_csv("/data.csv")\nprint(df.head())\nprint("एकूण विक्री:", df["Sales"].sum())', steps: "फक्त 'एडिटरमध्ये चालवा' दाबा, PySahaj आपोआप Pandas लोड करून उत्तर दाखवेल!" },
+  { keys: ["chart", "चार्ट", "matplotlib", "graph", "ग्राफ", "plot"], title: "Matplotlib ने बार चार्ट काढणे", explain: "<code>matplotlib.pyplot</code> वापरून रंगीत चार्ट थेट आउटपुट स्क्रीनवर काढता येतात.", code: 'import matplotlib.pyplot as plt\nshahar = ["Pune", "Mumbai", "Nashik", "Kashti"]\nvikkri = [226, 253, 83, 132]\nplt.bar(shahar, vikkri, color="#7A0C1E")\nplt.title("Sales Chart")\nplt.show()', steps: "plt.bar() ने बार चार्ट तयार होतो आणि plt.show() ने तो स्क्रीनवर दिसतो." },
+  { keys: ["factorial", "फॅक्टोरियल"], title: "फॅक्टोरियल काढणे", explain: "१ पासून दिलेल्या संख्येपर्यंत सर्वांचा गुणाकार म्हणजे फॅक्टोरियल.", code: 'n = 5\nfact = 1\nfor i in range(1, n + 1):\n    fact *= i\nprint(f"{n}! = {fact}")', steps: "प्रत्येक फेरीत fact चा i सोबत गुणाकार केला जातो." }
+];
+
+function findBuiltInAnswer(q) {
+  const low = q.toLowerCase();
+  for (const item of BUILTIN_KB) if (item.keys.some(k => low.includes(k))) return item;
+  return {
+    title: "तुमच्या प्रश्नासाठी Python उदाहरण",
+    explain: `तुमचा प्रश्न: "<strong>${q.replace(/</g,"&lt;")}</strong>".<br>अमर्याद AI उत्तरांसाठी वरच्या <strong>⚙️ AI सेटिंग</strong> मध्ये तुमची Gemini API Key सेव्ह करू शकता.`,
+    code: `# प्रश्न: ${q.replace(/\n/g," ")}\nsankhya = [10, 20, 30, 40]\nprint("बेरीज:", sum(sankhya))\nprint("सरासरी:", sum(sankhya) / len(sankhya))`,
+    steps: "'एडिटरमध्ये चालवा' दाबून हा कोड लगेच चालवून पहा."
+  };
+}
+
+async function sendAssistantQuery() {
+  const inp = document.getElementById("chatInput");
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = "";
+  addChatMessage("user", q);
+
+  const apiKey = localStorage.getItem("pysahaj_gemini_key") || "";
+  if (apiKey) {
+    const lid = addChatMessage("bot", "⏳ PySahaj AI गुरू विचार करत आहे...");
+    try {
+      const prompt = `तू 'PySahaj AI गुरू' आहेस. वापरकर्त्याच्या Python प्रश्नाचे उत्तर अगदी सोप्या मराठीत दे.
+उत्तर फक्त या JSON फॉरमॅटमध्ये दे:
+{"title":"लहान शीर्षक","explain":"सोप्या मराठीत स्पष्टीकरण","code":"चालण्यायोग्य Python कोड","steps":"हा कोड कसा काम करतो"}
+प्रश्न: ${q}`;
+      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } })
+      });
+      const data = await resp.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (raw) { document.getElementById(lid)?.remove(); renderGuruCard(JSON.parse(raw)); return; }
+    } catch (e) { document.getElementById(lid)?.remove(); }
+  }
+  renderGuruCard(findBuiltInAnswer(q));
+}
+
+function askQuick(text) { document.getElementById("chatInput").value = text; sendAssistantQuery(); }
+
+function addChatMessage(role, html) {
+  const box = document.getElementById("chatBox");
+  const id = "m_" + Date.now() + "_" + Math.floor(Math.random()*999);
+  const d = document.createElement("div");
+  d.id = id; d.className = "msg " + role; d.innerHTML = html;
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+  return id;
+}
+
+function renderGuruCard(ans) {
+  const safeCode = ans.code.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const speakPlain = `${ans.title}. ${ans.explain.replace(/<[^>]+>/g, "")}. ${ans.steps}`;
+  const encCode = encodeURIComponent(ans.code);
+  const encSpeech = encodeURIComponent(speakPlain);
+  addChatMessage("bot", `
+    <div style="font-weight:800; color:var(--maroon-deep); margin-bottom:5px;">✨ ${ans.title}</div>
+    <div style="margin-bottom:7px;">${ans.explain}</div>
+    <div class="msg-code-block">${safeCode}</div>
+    <div style="font-size:0.84rem; background:rgba(122,12,30,0.06); padding:8px 11px; border-radius:10px; white-space:pre-line;"><strong>🔍 हे कसे काम करते?</strong>\n${ans.steps}</div>
+    <div class="msg-actions">
+      <button class="btn btn-maroon" onclick="loadCodeAndRun(decodeURIComponent('${encCode}'), false)">▶ एडिटरमध्ये चालवा</button>
+      <button class="btn btn-gold" onclick="loadCodeAndRun(decodeURIComponent('${encCode}'), true)">🔍 स्टेप-बाय-स्टेप</button>
+      <button class="btn btn-cream" onclick="speakText(decodeURIComponent('${encSpeech}'))">🔊 ऐका</button>
+    </div>
+  `);
+  if (document.getElementById("autoSpeakToggle").checked) speakText(speakPlain);
+}
+
+async function loadCodeAndRun(code, trace) {
+  switchMode("learn");
+  document.getElementById("codeEditor").value = code;
+  if (trace) await runStepTracer(); else await runPythonCode();
+}
+
+// ================= 11. VOICE, MODALS & PWA =================
+let recognition = null, isListening = false;
+function populateVoices() {
+  const sel = document.getElementById("voiceSelect");
+  const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  sel.innerHTML = "";
+  const list = voices.filter(v => /mr|hi|en-IN/i.test(v.lang));
+  (list.length ? list : voices).forEach(v => {
+    const o = document.createElement("option");
+    o.value = v.name; o.textContent = `${v.name.slice(0,24)} (${v.lang})`;
+    if (/mr/i.test(v.lang)) o.selected = true;
+    sel.appendChild(o);
+  });
+  if (!sel.options.length) sel.innerHTML = `<option value="">डिफॉल्ट आवाज</option>`;
+}
+if ("speechSynthesis" in window) { window.speechSynthesis.onvoiceschanged = populateVoices; setTimeout(populateVoices, 400); }
+
+function speakText(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const found = window.speechSynthesis.getVoices().find(v => v.name === document.getElementById("voiceSelect").value);
+  if (found) u.voice = found;
+  u.lang = found ? found.lang : "mr-IN";
+  u.rate = parseFloat(document.getElementById("rateSelect").value || "1");
+  window.speechSynthesis.speak(u);
+}
+function speakLesson() { const l = LESSONS[currentLessonIdx]; speakText(`${l.title}. ${l.desc}. ${l.analogy.replace("💡","")}`); }
+function stopSpeech() { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); }
+
+function toggleVoiceInput() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert("माईकसाठी Google Chrome वापरा."); return; }
+  const btn = document.getElementById("micBtn");
+  if (isListening && recognition) { recognition.stop(); return; }
+  recognition = new SR();
+  recognition.lang = "mr-IN";
+  recognition.onstart = () => { isListening = true; btn.classList.add("mic-active"); btn.textContent = "🛑 ऐकत आहे..."; };
+  recognition.onresult = (e) => { document.getElementById("chatInput").value = e.results[0][0].transcript; sendAssistantQuery(); };
+  recognition.onerror = recognition.onend = () => { isListening = false; btn.classList.remove("mic-active"); btn.textContent = "🎙️ बोला"; };
+  recognition.start();
+}
+
+function toggleSidebar(force) {
+  const sb = document.getElementById("sidebar");
+  if (typeof force === "boolean") sb.classList.toggle("open", force); else sb.classList.toggle("open");
+}
+function openModal(id) {
+  if (id === "apiModal") document.getElementById("apiKeyInput").value = localStorage.getItem("pysahaj_gemini_key") || "";
+  document.getElementById(id).classList.add("open");
+}
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function saveApiKey() { localStorage.setItem("pysahaj_gemini_key", document.getElementById("apiKeyInput").value.trim()); closeModal("apiModal"); alert("API Key सेव्ह झाली!"); }
+function clearApiKey() { localStorage.removeItem("pysahaj_gemini_key"); document.getElementById("apiKeyInput").value = ""; alert("API Key काढली आहे."); }
+
+function renderCheatSheet() {
+  document.getElementById("cheatGrid").innerHTML = CHEAT_SHEET.map((item, i) => `
+    <div class="cheat-tile" onclick="closeModal('cheatModal'); openInEditor(CHEAT_SHEET[${i}].code, false);">
+      <h4>${item.title}</h4><code>${item.code}</code><p>${item.desc}</p>
+    </div>
+  `).join("");
+}
+
+// PWA Registration & Install Prompt
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+}
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  document.getElementById("installPwaBtn").style.display = "inline-flex";
+});
+async function installPWA() {
+  if (!deferredPwaPrompt) return;
+  deferredPwaPrompt.prompt();
+  await deferredPwaPrompt.userChoice;
+  deferredPwaPrompt = null;
+  document.getElementById("installPwaBtn").style.display = "none";
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  renderSidebar();
+  renderCheatSheet();
+  renderBugHunter();
+  renderProjects();
+  renderQuiz();
+  renderVault();
+  renderCsvPreview(DEFAULT_CSV);
+  loadLesson(0);
+  addChatMessage("bot", "🙏 नमस्कार! मी <strong>PySahaj v2.0 AI गुरू</strong> आहे.<br>कोणताही Python, Pandas किंवा Matplotlib प्रश्न लिहा किंवा <strong>🎙️ बोला</strong> दाबून विचारा!");
+  initPyodideEngine();
+});
+</script>
+</body>
+</html>
